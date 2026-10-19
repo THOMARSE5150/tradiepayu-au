@@ -2,7 +2,6 @@
 /**
  * Generates public/sitemap.xml from the current site-meta.json lastVerified date.
  * Run standalone: node scripts/generate-sitemap.js
- * Also called automatically by check-providers.js after rate verification.
  */
 
 import fs from 'fs'
