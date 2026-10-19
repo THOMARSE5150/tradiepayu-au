@@ -3,8 +3,8 @@
     "id": "zeller",
     "name": "Zeller",
     "slug": "zeller-for-tradies",
-    "tagline": "Best overall for most tradies",
-    "badge": "Best Overall",
+    "tagline": "Standalone EFTPOS with optional SIM",
+    "badge": "Prior editorial pick",
     "badge_class": "badge-gold",
     "logo_text": "Z",
     "logo_colour": "#1a1a2e",
@@ -33,16 +33,19 @@
     "score_settlement": 9.0,
     "fees": {
       "in_person_percent": 1.4,
-      "remote_percent": 1.7,
-      "remote_fixed_cents": 25,
-      "invoice_percent": 1.7,
-      "invoice_fixed_cents": 25,
+      "remote_percent": null,
+      "remote_fixed_cents": null,
+      "invoice_percent": null,
+      "invoice_fixed_cents": null,
       "monthly_fee": 0,
-      "notes": "No monthly fees, no lock-in"
+      "notes": "No monthly fees, no lock-in",
+      "in_person_fixed_cents": 0,
+      "calculator_note": "1.4% incl. GST; current discounted hardware offer; optional SIM costs extra",
+      "remote_verification_note": "Payment Links headline says 1.75% + 25c, FAQ says 1.7% + 25c. Confirm current rate with Zeller; no remote cost estimate. Invoice promotion and standard fees require separate eligibility checks."
     },
     "hardware": [
       {
-        "name": "Terminal 1",
+        "name": "Terminal 1x",
         "price_aud": 99,
         "connectivity": [
           "WiFi",
@@ -54,11 +57,13 @@
           "digital"
         ],
         "battery_tx_capacity": 1300,
-        "notes": "Best for tradies who need printed receipts on site"
+        "notes": "Current $99 offer incl. GST; regular displayed price $199",
+        "price_aud_incl_gst": 99,
+        "price_status": "Current displayed offer; regular price $199"
       },
       {
         "name": "Terminal 2",
-        "price_aud": 199,
+        "price_aud": 99,
         "connectivity": [
           "WiFi",
           "Ethernet",
@@ -68,7 +73,9 @@
           "digital (QR/email/SMS)"
         ],
         "battery_tx_capacity": 1300,
-        "notes": "Paperless; lighter; no magstripe"
+        "notes": "Paperless; lighter; no magstripe",
+        "price_aud_incl_gst": 99,
+        "price_status": "Current displayed offer; regular price $199"
       }
     ],
     "tap_to_pay": {
@@ -102,7 +109,7 @@
     "android_app": true,
     "support_hours": "24/7 via phone, email and SMS",
     "pros": [
-      "Lowest published in-person rate (1.4%)",
+      "Published standalone in-person rate of 1.4% incl. GST",
       "SIM-enabled terminals — not dependent on customer WiFi",
       "Fast same-day settlement to Zeller account",
       "Mobile invoicing and payment links built in",
@@ -128,14 +135,21 @@
       "https://www.myzeller.com/au/shop/zeller-terminal-black",
       "https://www.myzeller.com/au/support/does-the-zeller-terminal-need-a-sim-card-or-wi-fi-to-accept-payments"
     ],
-    "rating": 4.8
+    "rating": 4.8,
+    "pricingLastVerified": "2026-10-19",
+    "pricing_sources": [
+      "https://www.myzeller.com/au/pricing",
+      "https://www.myzeller.com/au/eftpos-terminal-machines/sim-card-connectivity",
+      "https://www.myzeller.com/au/blog/news-trends/what-does-the-rba-surcharging-announcement-mean-for-your-business",
+      "https://www.myzeller.com/au/virtual-terminal/payment-link"
+    ]
   },
   {
     "id": "square",
     "name": "Square",
     "slug": "square-for-tradies",
-    "tagline": "Best for offline job sites",
-    "badge": "Best Offline",
+    "tagline": "Offline payments on eligible setups",
+    "badge": "Conditional offline support",
     "badge_class": "badge-blue",
     "logo_text": "Sq",
     "logo_colour": "#006aff",
@@ -168,7 +182,9 @@
       "invoice_percent": 2.2,
       "invoice_fixed_cents": 0,
       "monthly_fee": 0,
-      "notes": "No monthly fees. Older accounts may have different rates."
+      "notes": "No monthly fees. Older accounts may have different rates.",
+      "in_person_fixed_cents": 0,
+      "calculator_note": "Square Terminal card rate; Free POS plan; optional paid software and hub excluded"
     },
     "hardware": [
       {
@@ -201,8 +217,8 @@
     },
     "settlement": {
       "same_day_available": false,
-      "standard_days": 1,
-      "notes": "Next-day transfers by default. Weekend/holiday caveats apply."
+      "standard_days": null,
+      "notes": "Next-day transfers including weekends, subject to provider conditions"
     },
     "invoicing": true,
     "payment_links": true,
@@ -240,7 +256,13 @@
       "https://squareup.com/au/en/hardware/terminal/specs",
       "https://squareup.com/au/en/payments/features/offline"
     ],
-    "rating": 4.5
+    "rating": 4.5,
+    "pricingLastVerified": "2026-10-19",
+    "pricing_sources": [
+      "https://squareup.com/help/au/en/article/5068-what-are-square-s-fees",
+      "https://squareup.com/au/en/hardware/terminal",
+      "https://squareup.com/au/en/point-of-sale/pricing"
+    ]
   },
   {
     "id": "stripe",
@@ -274,15 +296,16 @@
     "score_invoicing": 9.0,
     "score_settlement": 7.5,
     "fees": {
-      "in_person_percent": 1.7,
+      "in_person_percent": 1.65,
       "in_person_fixed_cents": 10,
       "tap_to_pay_auth_surcharge_cents": 15,
-      "online_percent": 1.7,
+      "online_percent": 1.65,
       "online_fixed_cents": 30,
       "international_percent": 3.5,
       "international_fixed_cents": 30,
       "monthly_fee": 0,
-      "notes": "Tap to Pay on phone adds $0.15 per authorisation on top of standard rate. Reader eliminates this add-on."
+      "notes": "Tap to Pay on phone adds $0.15 per authorisation on top of standard rate. Reader eliminates this add-on.",
+      "calculator_note": "Domestic cards; compatible POS app/device required; app, integration and data costs excluded; processing GST basis not stated in checked Terminal section"
     },
     "hardware": [
       {
@@ -295,7 +318,8 @@
         "receipt_types": [
           "digital"
         ],
-        "notes": "Pairs with phone. Optional mobile data plan $15/reader/month."
+        "notes": "Bluetooth reader paired to a compatible mobile POS app/device. $89 excl. GST ($97.90 incl. GST); no direct SIM. App, integration and device costs excluded.",
+        "price_aud_excl_gst": 89
       }
     ],
     "tap_to_pay": {
@@ -305,18 +329,17 @@
       "notes": "Tap to Pay adds $0.15 per authorisation — use a reader above ~650 transactions to save money"
     },
     "sim_plan": {
-      "available": true,
-      "cost_monthly_aud": 15,
-      "notes": "Optional mobile data plan available for enabled readers"
+      "available": false,
+      "notes": "WisePad 3 uses the paired phone/tablet connection; mobile data costs depend on your plan. Cellular service for other enabled readers does not apply to WisePad 3."
     },
     "offline_mode": {
-      "available": false,
-      "notes": "Stripe Terminal requires active connection"
+      "available": true,
+      "notes": "WisePad 3 lists offline support, subject to compatible integration and provider conditions. Confirm support with your POS app; do not assume automatic offline acceptance."
     },
     "settlement": {
-      "same_day_available": false,
-      "standard_days": 2,
-      "notes": "Typically 2 business days for Australia. Faster payout options available."
+      "same_day_available": null,
+      "standard_days": null,
+      "notes": "Varies by account and payout schedule"
     },
     "invoicing": true,
     "payment_links": true,
@@ -335,11 +358,11 @@
       "No monthly fees"
     ],
     "cons": [
-      "Highest in-person rate among the main three (1.7% + $0.10)",
-      "Tap to Pay adds $0.15/auth — can be expensive at volume",
-      "2-day settlement is slower than Zeller/Square",
-      "More 'developer-first' — less tradie-friendly out of the box",
-      "No offline mode"
+      "Domestic in-person rate 1.65% + $0.10; additional costs depend on integration",
+      "Tap to Pay adds $0.15 per authorisation",
+      "Payout timing varies by account and schedule",
+      "Requires compatible POS software or integration; related costs excluded from hardware price",
+      "Offline support depends on integration and conditions"
     ],
     "best_for": [
       "Website/API integration",
@@ -355,7 +378,13 @@
       "https://stripe.com/au/pricing",
       "https://docs.stripe.com/payments/balances"
     ],
-    "rating": 4.2
+    "rating": 4.2,
+    "pricingLastVerified": "2026-10-19",
+    "pricing_sources": [
+      "https://stripe.com/au/pricing",
+      "https://support.stripe.com/questions/updates-to-card-pricing-in-australia-from-october-2026",
+      "https://stripe.com/au/terminal/wisepad3"
+    ]
   },
   {
     "id": "tyro",
@@ -389,36 +418,43 @@
     "score_invoicing": 8.0,
     "score_settlement": 8.5,
     "fees": {
-      "in_person_percent": null,
+      "in_person_percent": 1.3,
       "payment_links_percent": 1.4,
-      "notes": "In-person merchant service fee is turnover/card-mix dependent — not a single published flat rate. Payment Links: 1.4% incl. GST including premium and international cards."
+      "notes": "Standard in-person EFTPOS 1.3% incl. GST plus terminal rental. Pro Lite $19/month, Pro Key/Touch $29/month incl. GST. Custom pricing above $20,000/month. Payment Links are a separate online channel at 1.4% incl. GST with eligibility/card conditions.",
+      "in_person_fixed_cents": 0,
+      "monthly_fee": 0,
+      "calculator_note": "Standard Pro Lite plan incl. GST; $19/month rental included; introductory offers/custom quotes excluded"
     },
     "hardware": [
       {
-        "name": "Mobile EFTPOS Terminal",
+        "name": "Pro Lite",
         "price_aud": null,
+        "rental": true,
+        "rental_monthly_aud": 19,
+        "gst_basis": "incl. GST",
         "connectivity": [
           "WiFi",
-          "SIM"
+          "Mobile backup"
         ],
         "receipt_types": [
-          "printed",
           "digital"
         ],
-        "notes": "Details vary by device/product. Contact Tyro for current hardware options."
+        "notes": "Standard rental incl. GST. Pro Key and Pro Touch instead cost $29/month; introductory offers excluded."
       }
     ],
     "tap_to_pay": {
-      "available": false,
-      "notes": "Not confirmed in available sources"
+      "available": true,
+      "device": "Compatible iPhone/Android",
+      "notes": "Tyro BYO: published 1.3% in-person rate, no hardware, setup or rental charge. Compatible device and provider eligibility conditions apply. Phone-only BYO is excluded from this physical-terminal calculator."
     },
     "sim_plan": {
       "available": true,
-      "notes": "SIM/WiFi switching supported; details vary by device"
+      "included": true,
+      "notes": "Mobile backup included; confirm coverage with Tyro. Carrier not established in checked sources."
     },
     "offline_mode": {
-      "available": false,
-      "notes": "Offline transactions explicitly not available per Tyro troubleshooting guidance"
+      "available": null,
+      "notes": "Not verified for the selected product; mobile backup does not establish offline acceptance."
     },
     "settlement": {
       "same_day_available": true,
@@ -436,19 +472,17 @@
     "android_app": true,
     "support_hours": "7am–9pm Sydney time, 7 days. Emergency after-hours pathway available.",
     "pros": [
-      "Strong Australian bank-grade footprint",
-      "Payment Links at competitive 1.4% incl. GST",
-      "Good POS partner ecosystem",
-      "Same-day settlement to Tyro account",
-      "No lock-in, no cancellation fees",
-      "7-day support including evenings"
+      "Published standard EFTPOS rate of 1.3% incl. GST, plus terminal rental",
+      "Payment Links at 1.4% incl. GST, subject to eligibility and card conditions",
+      "Mobile backup included on Pro terminals",
+      "Same-day settlement to eligible Tyro Transaction Account, subject to conditions",
+      "Australian provider with POS integrations"
     ],
     "cons": [
-      "In-person rate not publicly listed — requires quote",
-      "No offline mode",
-      "No recurring billing",
-      "Less transparent on hardware pricing",
-      "Hosted payments recurring: not supported"
+      "Mandatory terminal rental adds to processing costs",
+      "Payment Links rates are separate from in-person EFTPOS",
+      "Custom pricing and promotions have separate terms",
+      "Offline availability not verified in this pricing review"
     ],
     "best_for": [
       "Tradies who invoice heavily via payment links",
@@ -464,14 +498,20 @@
       "https://www.tyro.com/products/payment-links/",
       "https://help.tyro.com/s/article/How-to-troubleshoot-connection-issues-on-a-Tyro-EFTPOS-machine"
     ],
-    "rating": 3.8
+    "rating": 3.8,
+    "pricingLastVerified": "2026-10-19",
+    "pricing_sources": [
+      "https://www.tyro.com/merchant-payment-costs/",
+      "https://www.tyro.com/payments/in-person/eftpos/",
+      "https://www.tyro.com/payments/online/payment-links/"
+    ]
   },
   {
     "id": "shift4",
     "name": "Shift4",
     "slug": "shift4-for-tradies",
-    "tagline": "Zero-cost EFTPOS via customer surcharging",
-    "badge": "Zero-Cost Option",
+    "tagline": "Tailored EFTPOS pricing with a monthly minimum",
+    "badge": "Quote required",
     "badge_class": "badge-orange",
     "logo_text": "S4",
     "logo_colour": "#f26522",
@@ -498,7 +538,11 @@
     "score_settlement": 6.0,
     "fees": {
       "in_person_percent": null,
-      "notes": "Surcharging-led model — fees passed to customer. Merchant rate is quote-dependent. 'Zero cost EFTPOS' positioning means you pay nothing but customers pay a surcharge."
+      "notes": "Low Cost EFTPOS uses a tailored processing quote. Minimum monthly merchant service fees $100 + GST ($110 incl. GST); a shortfall is billed when processing fees are below the minimum. Amex is excluded from the flat rate. No unconditional zero-cost assumption.",
+      "in_person_quote_required": true,
+      "monthly_fee": null,
+      "monthly_quote_required": true,
+      "minimum_monthly_service_fee_aud": 110
     },
     "hardware": [
       {
@@ -509,7 +553,8 @@
           "Mobile (built-in)",
           "WiFi"
         ],
-        "notes": "Rental model — no upfront purchase. Built-in mobile connectivity promoted."
+        "notes": "Current hardware/rental price not established in checked sources; request a written quote.",
+        "quote_required": true
       }
     ],
     "tap_to_pay": {
@@ -518,50 +563,57 @@
     },
     "sim_plan": {
       "available": true,
-      "cost_monthly_aud": null,
-      "notes": "Built-in cellular connectivity included in rental — no separate SIM cost"
+      "included": true,
+      "network": "Multi-network",
+      "notes": "Included 4G multi-network SIM; exact carrier set not published in checked sources."
     },
     "offline_mode": {
-      "available": false,
-      "notes": "PAX A920 requires connectivity — no documented offline mode"
+      "available": null,
+      "notes": "No offline support confirmed in checked current sources."
     },
     "settlement": {
-      "same_day_available": null,
-      "standard_days": null,
-      "notes": "Settlement timing not specified in available sources — request in writing before signing"
+      "same_day_available": false,
+      "standard_days": 1,
+      "notes": "Next business day to chosen Australian business account; weekend, public-holiday and receiving-bank timing conditions apply."
     },
     "invoicing": null,
     "payment_links": null,
     "recurring_billing": null,
     "contract": "Quote-dependent. Tradies should request written terms and early termination costs.",
-    "apple_pay": false,
-    "google_pay": false,
+    "apple_pay": true,
+    "google_pay": true,
     "ios_app": false,
     "android_app": false,
-    "support_hours": "Not specified in available sources",
+    "support_hours": "24/7 local support, per current Low Cost EFTPOS page",
     "pros": [
-      "Zero out-of-pocket processing cost (surcharging model)",
-      "Rental hardware — no upfront capital",
-      "Built-in cellular connectivity on promoted terminals"
+      "Tailored processing quote for standard cards",
+      "Included 4G multi-network SIM",
+      "No setup charge advertised",
+      "Next-business-day settlement, subject to conditions"
     ],
     "cons": [
-      "Customers pay the surcharge — some tradies' customers won't accept this",
-      "Fee specifics are not publicly transparent — requires quote",
-      "Contract terms less clear than flat-rate providers",
-      "Limited public information on invoicing, payment links, or settlement"
+      "Processing rate and hardware/rental require a written quote",
+      "Minimum monthly merchant service fee is $110 incl. GST",
+      "Amex is excluded from the standard flat rate",
+      "Offline support not confirmed"
     ],
     "best_for": [
-      "Tradies whose customers accept surcharging",
-      "Those who want zero upfront cost",
-      "Cash-flow-sensitive new businesses"
+      "Businesses assessing a tailored EFTPOS quote",
+      "Businesses needing cellular connectivity"
     ],
     "not_ideal_for": [
-      "Price-sensitive customers or premium service contexts where surcharges feel unprofessional"
+      "Businesses seeking fully published pricing",
+      "Low-volume businesses where the monthly minimum matters"
     ],
     "warning": "Always request written contract terms, early termination costs, and total cost of ownership before signing.",
     "sources": [
       "https://www.shift4-au.com.au/blog/cost-of-eftpos-machine/"
     ],
-    "rating": 3.5
+    "rating": 3.5,
+    "pricingLastVerified": "2026-10-19",
+    "pricing_sources": [
+      "https://www.shift4-au.com.au/eftpos-solutions/low-cost-eftpos/",
+      "https://www.shift4-au.com.au/eftpos-machine/"
+    ]
   }
 ]

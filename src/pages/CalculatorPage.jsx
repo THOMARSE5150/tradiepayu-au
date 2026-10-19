@@ -7,7 +7,7 @@ import CostCalculator from '../components/CostCalculator'
 import { Link } from 'react-router-dom'
 import { resolveEntrySource } from '../utils/entrySource'
 
-import siteMeta from '../data/site-meta.json'
+import providers from '../data/providers.json'
 
 const SITE = 'https://tradiepayau.directory'
 
@@ -16,34 +16,39 @@ const crumbs = [
   { label: 'EFTPOS Cost Calculator' },
 ]
 
+const pricingChecked = '19 October 2026'
 const faqs = [
   {
     q: 'How do I calculate EFTPOS costs for my tradie business?',
-    a: 'Enter your monthly card revenue and average transaction value. The calculator works out monthly processing fees, amortised hardware cost, and optional SIM plan cost for each provider — then ranks them cheapest to most expensive for your volume.',
+    a: 'Enter your monthly domestic-card revenue and average payment value. The estimated payment count is revenue divided by average payment value. We add percentage and fixed processing fees, terminal rental, hardware spread over your chosen period, and optional SIM costs where published. Plans with incomplete pricing are not ranked.',
   },
   {
     q: 'Which EFTPOS provider is cheapest for tradies in Australia?',
-    a: 'For most tradies, Zeller Terminal 1 is the cheapest option at 1.4% with no fixed per-transaction fee. At $5,000/month in card volume, Zeller costs approximately $70/month in processing fees — lower than Square (1.6%), Stripe (1.7% + $0.10), or Tyro (quote-based). Use the calculator above to check your specific volume.',
+    a: 'The lowest estimate depends on volume, payment size, device choice, rental and connectivity. The calculator ranks only the plans with enough published pricing to estimate those costs. Phone-only Tap to Pay and BYO plans are outside this physical-terminal comparison. The lowest estimate does not establish the best fit for your business.',
   },
   {
     q: 'Should I include the SIM plan cost in my EFTPOS calculation?',
-    a: "Yes, if you work on sites without reliable WiFi. Zeller's Optus SIM plan costs $15/month and provides mobile connectivity independent of customer WiFi. For most tradie environments — new estates, switchboard rooms, underground — the SIM is a practical necessity, not an optional extra.",
+    a: 'Include it if you plan to buy the optional Zeller SIM. A Wi-Fi connection or phone hotspot may suit other sites. Tyro Pro mobile backup is included in rental. Square Terminal and Stripe WisePad 3 do not have a direct SIM plan; their phone, hotspot or external data costs are outside this estimate.',
   },
   {
     q: 'Why does Stripe cost more than the percentage rate suggests?',
-    a: "Stripe charges $0.10 per transaction on top of the 1.7% rate. If your average job is $300, that extra $0.10 is negligible — but if you're taking lots of small payments (materials splits, call-out fees), the per-transaction fee adds up fast. At 50 transactions per month, that's an extra $5 on top of the percentage. The calculator includes this automatically.",
+    a: 'Stripe Terminal domestic-card pricing includes a fixed 10 cents per successful charge in addition to its percentage rate. Payment Links are online payments with a different fixed fee of 30 cents, so they are excluded from this card-present calculator. Compatible POS software, integration and device costs may also apply.',
   },
   {
     q: 'What does amortisation period mean in the calculator?',
-    a: "Amortisation spreads the upfront hardware cost across the months you expect to use the terminal. Set it to 24 months and the calculator adds 1/24 of the purchase price to your monthly cost. Zeller Terminal 1 ($99) over 24 months adds $4.13/month. Square Terminal ($329) over 24 months adds $13.71/month. A longer period reduces the monthly impact but assumes you'll use the terminal longer.",
+    a: 'Amortisation spreads an upfront terminal purchase price across your chosen number of months. It is an estimate for comparison, not an instalment payment plan. Rented terminals such as Tyro Pro Lite have their monthly rental added separately, with no invented upfront purchase price.',
   },
   {
-    q: 'Why is Shift4 not in the calculator?',
-    a: "Shift4 uses a customer surcharging model — the cardholder pays the processing fee, not you. Your processing cost is effectively $0, so it can't be compared on a like-for-like monthly cost basis. Shift4 has its own trade-offs (contract lock-in, transparency concerns) which are covered on the Shift4 provider page.",
+    q: 'How is Tyro represented?',
+    a: 'Tyro Pro Lite uses the published standard in-person rate of 1.3% plus $19 monthly terminal rental, including GST. Pro Key and Pro Touch cost $29 monthly and are not the selected calculator device. Introductory transaction offers and custom quotes are excluded. Tyro Payment Links at 1.4% are a separate online product and are not used as an in-person proxy.',
+  },
+  {
+    q: 'Why is Shift4 not ranked?',
+    a: 'Shift4 publishes tailored processing pricing and a minimum monthly merchant service fee of $100 plus GST ($110 including GST). The checked pages do not establish a complete processing and hardware price, so we cannot calculate a comparable total. A quote is required; missing prices do not mean free.',
   },
   {
     q: 'How accurate are the results?',
-    a: 'The calculator uses published in-person rates as of April 2026. Results are estimates — actual costs can vary if your card mix includes more premium cards (which some providers charge more for), if Tyro quotes you a rate different from their standard, or if rates have changed since our last review. Always verify current pricing with the provider before signing up.',
+    a: 'Indicative selected-product pricing was checked on 19 October 2026. Results assume domestic card payments and published standard processing rates, with current displayed hardware prices where marked. Card type, account eligibility, optional software, connectivity and provider terms can change actual costs. No surcharge reimbursement is assumed. Confirm your pricing before signing up.',
   },
 ]
 
@@ -52,7 +57,7 @@ const jsonLd = [
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'EFTPOS Cost Calculator for Australian Tradies',
-    description: 'Compare monthly EFTPOS costs across Zeller, Square, Stripe, and Tyro. Enter your monthly card volume and average transaction size to see real monthly costs.',
+    description: 'Compare monthly EFTPOS costs across Zeller, Square, Stripe, and Tyro. Enter monthly domestic-card volume and average payment size to estimate published card-present costs.',
     url: `${SITE}/calculator`,
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'Web',
@@ -83,10 +88,10 @@ const jsonLd = [
     description: 'Compare monthly EFTPOS costs across Zeller, Square, Stripe, and Tyro by entering your card volume and transaction size.',
     step: [
       { '@type': 'HowToStep', position: 1, name: 'Enter your monthly card revenue', text: 'Type your estimated monthly card revenue into the calculator. This is the total amount customers pay by card each month — not your total revenue.' },
-      { '@type': 'HowToStep', position: 2, name: 'Set your average transaction value', text: 'Enter the typical value of a single card payment. This affects the per-transaction fee calculation for Stripe ($0.10 per transaction on top of 1.7%).' },
-      { '@type': 'HowToStep', position: 3, name: 'Choose your amortisation period', text: 'Set how many months you plan to use the terminal. This spreads the hardware cost across your expected usage period — Zeller Terminal 1 is $99, Square Terminal is $329.' },
-      { '@type': 'HowToStep', position: 4, name: 'Toggle the SIM plan option', text: 'Tick the SIM checkbox if you work on sites without reliable WiFi. Zeller\'s Optus SIM plan is $15/month and is essential for most on-site tradie work.' },
-      { '@type': 'HowToStep', position: 5, name: 'Compare the ranked results', text: 'The calculator ranks all providers from cheapest to most expensive for your specific volume, showing processing cost, amortised hardware, and SIM as separate line items.' },
+      { '@type': 'HowToStep', position: 2, name: 'Set your average transaction value', text: 'Enter a typical domestic-card payment value. We use it to estimate transaction count and any fixed per-payment fees.' },
+      { '@type': 'HowToStep', position: 3, name: 'Choose your amortisation period', text: 'Set how many months you plan to use purchased hardware. Monthly rental is charged separately rather than amortised.' },
+      { '@type': 'HowToStep', position: 4, name: 'Toggle the SIM plan option', text: 'Tick the SIM checkbox if you plan to use an optional provider SIM. Phone, hotspot and other external data costs are excluded.' },
+      { '@type': 'HowToStep', position: 5, name: 'Compare the ranked results', text: 'Review the published-price estimates and excluded plans. Processing, amortised hardware, rental and optional SIM charges appear separately.' },
     ],
     tool: [{ '@type': 'HowToTool', name: 'EFTPOS Cost Calculator' }],
     supply: [{ '@type': 'HowToSupply', name: 'Monthly card revenue figure' }, { '@type': 'HowToSupply', name: 'Average transaction value' }],
@@ -134,7 +139,7 @@ export default function CalculatorPage() {
     <>
       <Meta
         title="EFTPOS Cost Calculator for Australian Tradies (2026)"
-        description="Compare monthly EFTPOS costs for Zeller, Square, Stripe, and Tyro. Enter your card volume and transaction size — see exactly what each provider costs per month."
+        description="Compare monthly EFTPOS costs for Zeller, Square, Stripe, and Tyro. Enter your card volume and transaction size — estimate comparable card-present costs, including known rental and hardware charges."
         canonical="/calculator"
         jsonLd={jsonLd}
       />
@@ -145,13 +150,13 @@ export default function CalculatorPage() {
           <Breadcrumb crumbs={crumbs} />
           <div className="hero-meta">
             <span className="inline-block px-2 py-0.5 bg-white/10 text-white/70 rounded text-xs font-semibold">Free Tool</span>
-            <span>·</span><span>Updated {siteMeta.lastVerifiedDisplay}</span>
+            <span>·</span><span>Selected pricing checked {pricingChecked}</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-bold text-white leading-tight mt-3">
             EFTPOS Cost Calculator for Tradies
           </h1>
           <p className="hero-sub">
-            Enter your monthly card volume to compare real monthly costs across Zeller, Square, Stripe, and Tyro.
+            Enter your monthly domestic-card volume to estimate costs for selected physical terminals from Zeller, Square, Stripe, and Tyro.
             Hardware amortised over your chosen period. No sign-up required.
           </p>
         </div>
@@ -174,20 +179,20 @@ export default function CalculatorPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               {
-                label: 'Processing cost is the only ongoing cost',
-                body: "Hardware is a one-off. SIM is optional. But the processing percentage compounds every month — a 0.2% difference on $8,000/month is $192/year. That's real money.",
+                label: 'Include every known ongoing charge',
+                body: 'Processing fees, terminal rental and optional SIM charges affect monthly costs. Upfront hardware is spread across your selected period. Optional software, phone and external data costs are excluded.',
               },
               {
-                label: 'SIM cost changes the ranking significantly',
-                body: "Tick the SIM checkbox to see the real comparison. Without SIM, Zeller leads at 1.4%. With SIM ($15/month), Zeller still leads below about $7,500/month volume — but Stripe closes the gap.",
+                label: 'SIM changes the estimate',
+                body: 'Use the checkbox to include an optional provider SIM. A compatible phone, Wi-Fi or hotspot may be an alternative. Mobile backup included in terminal rental is not charged twice.',
               },
               {
-                label: 'Tyro is shown as a range, not a fixed number',
-                body: "Tyro doesn't publish a single in-person rate — it varies by turnover and card mix. The calculator shows their rate range (0.8%–1.4%). At the low end, Tyro can beat Zeller for high-volume operators.",
+                label: 'Tyro uses one published in-person plan',
+                body: 'The selected Tyro Pro Lite plan uses the standard EFTPOS rate plus monthly rental. Payment Links are a separate online channel. Custom quotes and introductory processing offers are not used.',
               },
               {
-                label: "The cheapest on paper isn't always the cheapest in practice",
-                body: 'Offline capability, SIM coverage, and settlement speed have real cash-flow costs. A $5 monthly saving means nothing if a dead zone costs you a $2,000 job because you can\'t take payment on site.',
+                label: 'The lowest estimate is only one factor',
+                body: 'Check receipt options, supported software, connectivity, offline conditions and settlement terms before choosing. Results are estimates for selected devices and plans, not a universal recommendation.',
               },
             ].map((item, i) => (
               <motion.div
@@ -211,22 +216,34 @@ export default function CalculatorPage() {
         <h2 className="text-xl font-bold text-brand-dark mb-4">How the calculator works</h2>
         <div className="space-y-3 text-sm text-slate-600 leading-relaxed">
           <p>
-            <strong className="text-brand-dark">Processing cost</strong> — your monthly card revenue × the provider's in-person rate, plus any fixed per-transaction fee (Stripe charges $0.10 per transaction).
+            <strong className="text-brand-dark">Processing cost</strong> — monthly domestic-card revenue × the in-person rate, plus estimated payment count × any fixed fee. Phone-only Tap to Pay/BYO, Payment Links and online payments are outside this comparison.
           </p>
           <p>
-            <strong className="text-brand-dark">Hardware cost</strong> — terminal purchase price divided by your chosen amortisation period. Zeller Terminal 1 is $99; Square Terminal is $329; Stripe BBPOS WisePad 3 is $89. Tyro uses lease pricing (shown as $0 for payment links).
+            <strong className="text-brand-dark">Hardware cost</strong> — terminal purchase price divided by your chosen period, with known GST-exclusive hardware converted to its GST-inclusive equivalent. Tyro Pro Lite rental is a recurring charge. Square hardware GST labelling and Stripe Terminal processing GST treatment were not explicit in the checked sections; confirm the tax treatment on your quote.
           </p>
           <p>
-            <strong className="text-brand-dark">SIM cost</strong> — Zeller's optional Optus SIM plan is $15/month. Included when the checkbox is ticked. For any tradie working on sites without reliable WiFi, this is effectively a required expense.
+            <strong className="text-brand-dark">SIM cost</strong> — optional provider SIM charges are included when selected. Included mobile backup is counted within terminal rental. Phone, hotspot and other external data charges are excluded.
           </p>
           <p className="text-xs text-slate-400 pt-2 border-t border-slate-100">
-            Rates verified April 2026. Shift4 uses a surcharging model (customer pays the fee, merchant cost is $0) and is excluded from this comparison. Always confirm current pricing at provider websites before signing up.
+            Selected product pricing checked {pricingChecked}. Processing promotions and custom quotes are excluded. Current displayed hardware offers are marked in the results. Shift4 needs a complete quote and is not ranked. Zeller disabled surcharging on 1 October 2026; this calculator assumes you bear the processing cost.
           </p>
+        </div>
+
+        <div className="mt-5 text-xs text-slate-500">
+          <p className="font-semibold mb-2">Official pricing sources for this estimate</p>
+          <ul className="space-y-1">
+            {providers.map(p => (
+              <li key={p.id}>
+                <a href={p.pricing_sources?.[0] ?? p.urls.pricing} target="_blank" rel="noopener noreferrer" className="text-brand-blue hover:underline">{p.name} pricing</a>
+                {' · '}selected pricing checked {p.pricingLastVerified}
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Link to="/providers/zeller" className="flex flex-col gap-1 p-4 bg-white border border-slate-200 rounded-2xl hover:border-brand-blue hover:shadow-sm transition-all group">
-            <span className="text-xs font-bold text-brand-blue">Cheapest rate</span>
+            <span className="text-xs font-bold text-brand-blue">Standalone EFTPOS</span>
             <span className="font-semibold text-brand-dark group-hover:text-brand-blue transition-colors text-sm">Zeller full review →</span>
           </Link>
           <Link to="/providers/square" className="flex flex-col gap-1 p-4 bg-white border border-slate-200 rounded-2xl hover:border-brand-blue hover:shadow-sm transition-all group">

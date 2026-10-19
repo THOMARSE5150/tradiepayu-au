@@ -1,12 +1,12 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
-import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronDown, Check, Link2, CheckCheck } from 'lucide-react'
 import { haptic } from '../utils/haptic'
 import { trackCalculatorUsed, trackCalculatorEngage } from '../utils/analytics'
 import { getEntrySource } from '../utils/entrySource'
 import rawProviders from '../data/providers.json'
-import DecisionLayer from './DecisionLayer'
+import { buildCalcProviders, calculateCosts, formatAmount, getCalculatorInitialState } from '../utils/calculator'
+import CalculatorAmountInput from './CalculatorAmountInput'
 
 const PRESETS = [
   { label: '~$3k/mo', value: 3000 },
@@ -15,22 +15,8 @@ const PRESETS = [
 ]
 
 // Derive signup URLs from providers.json (single source of truth).
-// Calculator rows use synthetic IDs (zeller-tap, zeller-surcharge) that map
-// back to the base provider by stripping the suffix.
 function getSignupUrl(calcId) {
-  const baseId = calcId.replace(/-(tap|surcharge)$/, '')
-  return rawProviders.find(x => x.id === baseId)?.urls?.signup ?? null
-}
-
-function getInitialState() {
-  if (typeof window === 'undefined') return { monthly: 5000, avgTx: 200, amortMonths: 24, includeSim: true }
-  const p = new URLSearchParams(window.location.search)
-  return {
-    monthly:     parseInt(p.get('monthly'), 10)  || 5000,
-    avgTx:       parseInt(p.get('avg'), 10)       || 200,
-    amortMonths: parseInt(p.get('amort'), 10)     || 24,
-    includeSim:  p.has('sim') ? p.get('sim') !== '0' : true,
-  }
+  return rawProviders.find(x => x.id === calcId)?.urls?.signup ?? null
 }
 
 const AMORT_OPTIONS = [
@@ -39,7 +25,7 @@ const AMORT_OPTIONS = [
   { value: 36, label: '36 months' },
 ]
 
-function AmortSelect({ value, onChange }) {
+function AmortSelect({ value, onChange, error }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   const selected = AMORT_OPTIONS.find(o => o.value === value)
@@ -53,13 +39,16 @@ function AmortSelect({ value, onChange }) {
   return (
     <div ref={ref} className="relative">
       <button
+        id="calculator-amortisation"
         type="button"
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? 'calculator-amortisation-error' : undefined}
         onClick={() => { haptic('light'); setOpen(v => !v) }}
         className={`w-full flex items-center justify-between px-3 py-2.5 border rounded-lg text-sm font-medium transition-all duration-150 bg-white ${
           open ? 'border-brand-blue ring-2 ring-brand-blue/20 text-brand-dark' : 'border-slate-200 text-brand-dark hover:border-slate-300'
         }`}
       >
-        {selected?.label}
+        {selected?.label ?? 'Choose a period'}
         <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
           <ChevronDown size={15} className="text-slate-400" />
         </motion.span>
@@ -102,37 +91,10 @@ function AmortSelect({ value, onChange }) {
   )
 }
 
-// Calculator rows derived from providers.json — rates stay in sync automatically.
-// Shift4 omitted: surcharging model means merchant cost = $0 (customer pays).
-function buildCalcProviders(providers) {
-  const rows = []
-  for (const p of providers) {
-    if (p.id === 'shift4') continue // quote-only surcharging model, not comparable on rate
-    const rate    = (p.fees.in_person_percent || 0) / 100
-    const fixed   = (p.fees.in_person_fixed_cents || 0) / 100
-    const hw      = p.hardware[0]?.price_aud || 0
-    const simCost = p.sim_plan.available && p.sim_plan.cost_monthly_aud ? p.sim_plan.cost_monthly_aud : 0
-    if (p.id === 'zeller') {
-      rows.push({ id: 'zeller',           name: 'Zeller (Terminal 1 + SIM)', rate, fixed, hardware: hw,  sim: simCost })
-      rows.push({ id: 'zeller-tap',       name: 'Zeller (Tap to Pay)',       rate, fixed, hardware: 0,   sim: 0 })
-      rows.push({ id: 'zeller-surcharge', name: 'Zeller (Surcharge on)',     rate: 0, fixed: 0, hardware: hw, sim: 0, note: 'Customer pays the fee' })
-    } else if (p.id === 'tyro') {
-      // In-person rate is quote-only; use payment links rate as proxy
-      const tyroRate = (p.fees.payment_links_percent || 1.4) / 100
-      rows.push({ id: 'tyro', name: 'Tyro Payment Links', rate: tyroRate, fixed: 0, hardware: 0, sim: 0 })
-    } else if (p.id === 'square') {
-      rows.push({ id: 'square', name: 'Square Terminal', rate, fixed, hardware: hw, sim: 0 })
-    } else {
-      rows.push({ id: p.id, name: p.name, rate, fixed, hardware: hw, sim: 0 })
-    }
-  }
-  return rows
-}
-
 const PROVIDERS = buildCalcProviders(rawProviders)
 
 export default function CostCalculator() {
-  const init = getInitialState()
+  const init = getCalculatorInitialState(typeof window === 'undefined' ? '' : window.location.search)
   const [monthly, setMonthly] = useState(init.monthly)
   const [avgTx, setAvgTx] = useState(init.avgTx)
   const [amortMonths, setAmortMonths] = useState(init.amortMonths)
@@ -142,11 +104,9 @@ export default function CostCalculator() {
   // One-shot engage beacon — fires on the first interaction with any form
   // control, before the user completes enough input to fire calculator_used.
   const engagedRef = useRef(false)
-  const [engaged, setEngaged] = useState(false)
   const markEngaged = () => {
     if (engagedRef.current) return
     engagedRef.current = true
-    setEngaged(true)
     trackCalculatorEngage(getEntrySource())
   }
 
@@ -157,7 +117,14 @@ export default function CostCalculator() {
   // had flaky mobile blur behaviour (iOS Done / tap-outside).
   const usedRef = useRef(false)
 
+  const { results, excluded, errors, valid, values } = useMemo(
+    () => calculateCosts(PROVIDERS, { monthly, avgTx, amortMonths, includeSim }),
+    [monthly, avgTx, amortMonths, includeSim],
+  )
+
+
   function copyShareLink() {
+    if (!valid || results.length === 0) return
     const url = new URL(window.location.href.split('?')[0])
     url.searchParams.set('monthly', monthly)
     url.searchParams.set('avg', avgTx)
@@ -170,49 +137,40 @@ export default function CostCalculator() {
     })
   }
 
-  const results = useMemo(() => {
-    const txCount = monthly / avgTx
-    return PROVIDERS.map(p => {
-      const processing = monthly * p.rate + txCount * p.fixed
-      const hwMonthly = p.hardware / amortMonths
-      const simMonthly = includeSim ? p.sim : 0
-      const total = processing + hwMonthly + simMonthly
-      const perJob = avgTx * p.rate + p.fixed  // processing cost on one average-sized job
-      return { ...p, processing, hwMonthly, simMonthly, total, perJob }
-    }).sort((a, b) => a.total - b.total)
-  }, [monthly, avgTx, amortMonths, includeSim])
 
   const cheapest = results[0]?.total
   const secondCost = results[1]?.total
+  const numericMonthly = values.monthly
+  const numericAverage = values.avgTx
 
   useEffect(() => {
     if (usedRef.current) return
     if (!engagedRef.current) return
-    if (!(monthly > 0 && avgTx > 0)) return
+    if (!valid) return
     const winner = results[0]
     if (!winner) return
     const t = setTimeout(() => {
       usedRef.current = true
       trackCalculatorUsed({
-        monthly,
-        avgTx,
+        monthly: numericMonthly,
+        avgTx: numericAverage,
         winner: winner.id,
         winnerCost: winner.total,
       })
     }, 600)
     return () => clearTimeout(t)
-  }, [monthly, avgTx, amortMonths, includeSim, results])
+  }, [monthly, avgTx, amortMonths, includeSim, results, valid, numericMonthly, numericAverage])
 
   return (
     <section id="calculator" className="section section-alt">
       <div className="container-page">
         <h2 className="text-2xl font-bold text-brand-dark mb-2">Monthly Cost Calculator</h2>
-        <p className="text-slate-500 mb-8">Enter your expected monthly card turnover to compare real costs.</p>
+        <p className="text-slate-500 mb-8">Compare selected physical terminals using published domestic-card pricing. Phone-only Tap to Pay, payment links and online payments are excluded.</p>
 
         <div className="bg-white rounded-xl border border-slate-200 p-6 mb-8" style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.055), inset 0 1px 0 rgba(255,255,255,0.9)' }}>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div>
-              <label className="block text-sm font-semibold text-brand-dark mb-1.5">
+              <label htmlFor="calculator-monthly" className="block text-sm font-semibold text-brand-dark mb-1.5">
                 Monthly card revenue
               </label>
               <div className="flex gap-2 mb-2">
@@ -220,52 +178,31 @@ export default function CostCalculator() {
                   <motion.button
                     key={p.value}
                     type="button"
-                    onClick={() => { markEngaged(); haptic('light'); setMonthly(p.value) }}
+                    onClick={() => { markEngaged(); haptic('light'); setMonthly(String(p.value)) }}
                     whileTap={{ scale: 0.91 }}
                     transition={{ duration: 0.1, ease: 'easeOut' }}
-                    className={`text-xs px-2 py-1 rounded-lg border transition-all ${monthly === p.value ? 'bg-brand-blue text-white border-brand-blue' : 'border-slate-200 text-slate-500 hover:border-brand-blue hover:text-brand-blue'}`}
+                    className={`text-xs px-2 py-1 rounded-lg border transition-all ${monthly === String(p.value) ? 'bg-brand-blue text-white border-brand-blue' : 'border-slate-200 text-slate-500 hover:border-brand-blue hover:text-brand-blue'}`}
                   >
                     {p.label}
                   </motion.button>
                 ))}
               </div>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">$</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  enterKeyHint="done"
-                  value={monthly}
-                  onFocus={markEngaged}
-                  onChange={e => { haptic('light'); setMonthly(+e.target.value.replace(/[^0-9]/g, '')) }}
-                  className="w-full pl-7 pr-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue"
-                />
-              </div>
+              <CalculatorAmountInput id="calculator-monthly" value={monthly} onFocus={markEngaged}
+                onChange={value => { haptic('light'); setMonthly(value) }} error={errors.monthly} />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-brand-dark mb-1.5">
+              <label htmlFor="calculator-average" className="block text-sm font-semibold text-brand-dark mb-1.5">
                 Average transaction
               </label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">$</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  enterKeyHint="done"
-                  value={avgTx}
-                  onFocus={markEngaged}
-                  onChange={e => { haptic('light'); setAvgTx(+e.target.value.replace(/[^0-9]/g, '') || 1) }}
-                  className="w-full pl-7 pr-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue"
-                />
-              </div>
+              <CalculatorAmountInput id="calculator-average" value={avgTx} onFocus={markEngaged}
+                onChange={value => { haptic('light'); setAvgTx(value) }} error={errors.avgTx} />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-brand-dark mb-1.5">
+              <label htmlFor="calculator-amortisation" className="block text-sm font-semibold text-brand-dark mb-1.5">
                 Hardware amortised over
               </label>
-              <AmortSelect value={amortMonths} onChange={v => { markEngaged(); setAmortMonths(v) }} />
+              <AmortSelect value={amortMonths} onChange={v => { markEngaged(); setAmortMonths(v) }} error={errors.amortMonths} />
+              {errors.amortMonths && <p id="calculator-amortisation-error" className="mt-2 text-sm text-red-700">{errors.amortMonths}</p>}
             </div>
           </div>
           <label className="flex items-center gap-2 mt-4 text-sm text-slate-600 cursor-pointer">
@@ -278,6 +215,8 @@ export default function CostCalculator() {
             Include SIM plan cost where available
           </label>
         </div>
+
+        {!valid && <p role="status" className="mb-5 text-sm text-red-700">Check the amounts and period above. Estimates and sharing are paused until the entries are valid.</p>}
 
         <motion.div className="space-y-3" layout>
           <AnimatePresence>
@@ -296,9 +235,9 @@ export default function CostCalculator() {
                   className={`rounded-xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 ${i === 0 ? 'lg-blue' : 'bg-white border border-slate-200'}`}
                 >
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-2">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
                       <span className="font-semibold text-brand-dark text-sm">{p.name}</span>
-                      {i === 0 && <span className="badge badge-gold text-xs">Cheapest</span>}
+                      {i === 0 && <span className="badge badge-gold text-xs">Lowest estimate</span>}
                       {p.note && <span className="badge badge-muted text-xs">{p.note}</span>}
                     </div>
                     <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
@@ -315,30 +254,32 @@ export default function CostCalculator() {
                       animate={{ opacity: 1 }}
                       transition={{ duration: 0.3, delay: i * 0.07 + 0.25 }}
                     >
-                      <span>Processing: ${p.processing.toFixed(2)}</span>
-                      {p.hwMonthly > 0 && <span>Hardware: ${p.hwMonthly.toFixed(2)}/mo</span>}
-                      {p.simMonthly > 0 && <span>SIM: ${p.simMonthly.toFixed(2)}/mo</span>}
+                      <span>Processing: ${formatAmount(p.processing)}</span>
+                      {p.hwMonthly > 0 && <span>Hardware: ${formatAmount(p.hwMonthly)}/mo</span>}
+                      {p.simMonthly > 0 && <span>SIM: ${formatAmount(p.simMonthly)}/mo</span>}
+                      {p.rentalMonthly > 0 && <span>Terminal rental: ${formatAmount(p.rentalMonthly)}/mo</span>}
+                      {p.monthlyFee > 0 && <span>Account: ${formatAmount(p.monthlyFee)}/mo</span>}
                     </motion.div>
                   </div>
                   <div className="text-right flex-shrink-0">
                     <motion.div
                       className={`text-xl font-bold ${i === 0 ? 'text-brand-blue' : 'text-brand-dark'}`}
-                      key={p.total.toFixed(2)}
+                      key={formatAmount(p.total)}
                       initial={{ opacity: 0, scale: 0.85 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ duration: 0.25, ease: 'easeOut' }}
                     >
-                      ${p.total.toFixed(2)}
+                      ${formatAmount(p.total)}
                     </motion.div>
                     <div className="text-xs text-slate-500">per month</div>
                     {p.rate > 0 && (
                       <div className="text-xs text-slate-400 mt-0.5">
-                        ${p.perJob.toFixed(2)} per ${avgTx} job
+                        ${formatAmount(p.perJob)} per ${avgTx} job
                       </div>
                     )}
                     {i === 0 && secondCost > 0 && (secondCost - p.total) > 0.5 && (
                       <div className="text-xs text-green-600 font-semibold mt-0.5">
-                        saves ${(secondCost - p.total).toFixed(2)}/mo
+                        saves ${formatAmount(secondCost - p.total)}/mo
                       </div>
                     )}
                     {i === 0 && getSignupUrl(p.id) && (
@@ -358,43 +299,30 @@ export default function CostCalculator() {
           </AnimatePresence>
         </motion.div>
 
-        <DecisionLayer monthly={monthly} avgTx={avgTx} engaged={engaged} />
+        {excluded.length > 0 && (
+          <div className="mt-5 rounded-xl border border-slate-200 bg-white p-4">
+            <h3 className="text-sm font-semibold text-brand-dark">Not included in the ranking</h3>
+            <ul className="mt-2 space-y-2 text-sm text-slate-600">
+              {excluded.map(p => <li key={p.id}><strong>{p.name}:</strong> {p.reason}</li>)}
+            </ul>
+          </div>
+        )}
 
         <div className="flex items-center justify-end mt-4 mb-1">
           <button
             onClick={copyShareLink}
-            className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-all ${copied ? 'bg-green-50 border-green-200 text-green-600' : 'bg-white border-slate-200 text-slate-500 hover:text-brand-blue hover:border-brand-blue/40'}`}
+            disabled={!valid || results.length === 0}
+            className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-all disabled:opacity-50 disabled:cursor-not-allowed ${copied ? 'bg-green-50 border-green-200 text-green-600' : 'bg-white border-slate-200 text-slate-500 hover:text-brand-blue hover:border-brand-blue/40'}`}
           >
             {copied ? <CheckCheck size={13} /> : <Link2 size={13} />}
             {copied ? 'Link copied!' : 'Share this result'}
           </button>
         </div>
         <p className="text-xs text-slate-400 mt-4">
-          {(() => {
-            const byId = Object.fromEntries(rawProviders.map(p => [p.id, p]))
-            const fmt = iso => iso ? new Date(iso).toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }) : null
-            const providerNote = (id) => {
-              const p = byId[id]
-              if (!p) return ''
-              const fees = p.fees || {}
-              const hw = Array.isArray(p.hardware) ? p.hardware[0] : null
-              const sim = p.sim_plan || {}
-              const rate = fees.in_person_percent != null
-                ? (fees.in_person_fixed_cents ? `${fees.in_person_percent}% + $${(fees.in_person_fixed_cents / 100).toFixed(2)}` : `${fees.in_person_percent}%`)
-                : 'quote-based'
-              const hwPart = hw && hw.name && hw.price_aud ? `${hw.name} $${hw.price_aud}` : (hw && hw.name ? hw.name : null)
-              const simPart = sim.cost_monthly_aud ? `SIM $${sim.cost_monthly_aud}/mo` : null
-              const parts = [rate, hwPart, simPart].filter(Boolean).join(', ')
-              const date = fmt(p.lastVerified)
-              return `${p.name} (${parts})${date ? ` verified ${date}` : ''}`
-            }
-            const notes = ['zeller', 'square', 'stripe', 'tyro'].map((id, i, arr) => {
-              const note = providerNote(id)
-              return i === arr.length - 2 ? note : (i === arr.length - 1 ? `and ${note}` : note)
-            })
-            return `Hardware amortised over ${amortMonths} months. Assumes all transactions are in-person. ` +
-              `${notes.slice(0, -1).join('. ')}. ${notes[notes.length - 1]} — confirm at provider websites before signing up.`
-          })()}
+          Hardware is spread over {amortMonths} months. Published physical-terminal card-present rates only;
+          domestic cards unless a plan states otherwise. Phone/data costs, optional software,
+          international-card fees and other add-ons are excluded. No surcharging discount is assumed.
+          Prices and plan conditions can change; confirm the current offer with the provider.
         </p>
       </div>
     </section>

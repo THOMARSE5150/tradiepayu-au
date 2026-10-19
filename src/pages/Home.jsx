@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { Check, X, Zap, Shield, Wifi, TrendingDown } from 'lucide-react'
+import { Zap, Shield, Wifi, TrendingDown } from 'lucide-react'
 import providers from '../data/providers.json'
 import CostCalculator from '../components/CostCalculator'
 import ProviderFinder from '../components/ProviderFinder'
 import FaqSection from '../components/FaqSection'
-import ComparisonTable from '../components/ComparisonTable'
 import ProviderComparison from '../components/ProviderComparison'
 import Meta from '../components/Meta'
 import HeroTradeSelector from '../components/HeroTradeSelector'
@@ -14,6 +13,19 @@ import AffiliateButton from '../components/AffiliateButton'
 import { STATES } from '../data/states'
 import { SITE_URL, BRAND_NAME } from '../constants/brand'
 import { trackHeroVariantView, trackHeroCTAClick, trackHomepageFlowRouterView, trackHomepageFlowRouterClick } from '../utils/analytics'
+import { getComparisonCells } from '../utils/providerComparison'
+
+const comparisonById = Object.fromEntries(providers.map(provider => [provider.id, getComparisonCells(provider)]))
+const zellerCells = comparisonById.zeller
+const pricingCheckedDisplay = new Date(`${providers[0].pricingLastVerified}T00:00:00Z`).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const pricingSummary = `The lowest total cost depends on volume, transaction size and hardware. ${providers.map(provider => {
+  const cells = comparisonById[provider.id]
+  const monthly = provider.hardware?.[0]?.rental === true || Number.isFinite(provider.fees?.minimum_monthly_service_fee_aud)
+    ? `; ${cells.monthly.label}`
+    : ''
+  return `${provider.name}: ${cells.rate.label}${monthly}`
+}).join('. ')}. These are in-person plans; payment links are a separate channel.`
+const offlineSummary = `${providers.filter(provider => provider.offline_mode?.available === true).map(provider => provider.name).join(' and ')} support offline payments on eligible setups. Hardware, software, card type and reconnection conditions apply, and an offline payment may later decline. Check the provider's current conditions before relying on it.`
 
 const jsonLd = [
   {
@@ -58,7 +70,7 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best EFTPOS for Australian Tradies',
+    name: 'EFTPOS Options for Australian Tradies',
     url: SITE_URL,
     numberOfItems: providers.length,
     itemListElement: providers.map((p, i) => ({
@@ -72,38 +84,19 @@ const jsonLd = [
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: [
-      { '@type': 'Question', name: 'What is the best EFTPOS for tradies in Australia?', acceptedAnswer: { '@type': 'Answer', text: 'Zeller Terminal 1 with the SIM plan is the top pick for most tradies in 2026. At 1.4% in-person rate, same-day settlement, and SIM connectivity that works independently of customer WiFi, it covers the widest range of tradie scenarios.' } },
-      { '@type': 'Question', name: 'Which EFTPOS has the lowest fees for tradies?', acceptedAnswer: { '@type': 'Answer', text: "Zeller has the lowest published flat-rate in-person fee at 1.4%. Square is 1.6%, Stripe is 1.7% + $0.10." } },
-      { '@type': 'Question', name: 'Do tradies need a SIM-enabled terminal?', acceptedAnswer: { '@type': 'Answer', text: 'Yes, for most tradie work. Customer WiFi is unreliable on job sites. A SIM-enabled terminal like Zeller Terminal 1 works on Optus mobile data independently of any site WiFi.' } },
-      { '@type': 'Question', name: 'Can tradies take card payments offline?', acceptedAnswer: { '@type': 'Answer', text: "Square Terminal supports offline payments — cards are accepted with no connectivity, then processed when you reconnect within 24 hours." } },
+      { '@type': 'Question', name: 'What is the best EFTPOS for tradies in Australia?', acceptedAnswer: { '@type': 'Answer', text: 'The best fit depends on your volume, transaction size, connectivity and software needs. Compare the published rates, hardware and rental in the calculator, then check provider eligibility and conditions.' } },
+      { '@type': 'Question', name: 'Which EFTPOS has the lowest fees for tradies?', acceptedAnswer: { '@type': 'Answer', text: pricingSummary } },
+      { '@type': 'Question', name: 'Do tradies need a SIM-enabled terminal?', acceptedAnswer: { '@type': 'Answer', text: 'A SIM-enabled terminal can help where customer WiFi is unavailable. Zeller Terminal 1x offers an optional Optus SIM plan; mobile coverage is still required.' } },
+      { '@type': 'Question', name: 'Can tradies take card payments offline?', acceptedAnswer: { '@type': 'Answer', text: offlineSummary } },
     ],
   },
 ]
 
-const tableRows = providers.map(p => ({
-  id: p.id,
-  label: p.name,
-  highlight: p.id === 'zeller',
-  cells: [
-    <Link to={`/providers/${p.id}`} className="hover:text-brand-blue transition-colors">
-      <strong>{p.name}</strong>
-      {p.id === 'zeller' && <span className="ml-2 inline-block px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded text-xs font-semibold">Top pick</span>}
-    </Link>,
-    p.fees.in_person_percent ? `${p.fees.in_person_percent}%` : 'Quote',
-    p.hardware[0]?.price_aud ? `$${p.hardware[0].price_aud}` : 'Rental',
-    p.sim_plan.available   ? <Check size={14} className="text-green-600" /> : <X size={14} className="text-slate-300" />,
-    p.offline_mode.available ? <Check size={14} className="text-green-600" /> : <X size={14} className="text-slate-300" />,
-    p.settlement.same_day_available
-      ? <span className="text-green-700 font-semibold text-xs">Same day</span>
-      : p.settlement.standard_days != null ? `${p.settlement.standard_days}d` : '—',
-  ],
-}))
-
 const heroStats = [
-  { icon: TrendingDown, label: 'Lowest rate',  value: '1.4%' },
-  { icon: Zap,          label: 'Settlement',   value: 'Same day' },
-  { icon: Shield,       label: 'Monthly fee',  value: '$0' },
-  { icon: Wifi,         label: 'SIM-enabled',  value: 'No WiFi needed' },
+  { icon: TrendingDown, label: 'Zeller in-person', value: zellerCells.rate.label },
+  { icon: Zap,          label: 'To Zeller account', value: 'Same day' },
+  { icon: Shield,       label: 'Zeller base monthly', value: zellerCells.monthly.label },
+  { icon: Wifi,         label: 'Optional SIM', value: 'Coverage required' },
 ]
 
 const trades = [
@@ -119,12 +112,12 @@ const trades = [
 ]
 
 const faqs = [
-  { q: 'What is the best EFTPOS for tradies in Australia?', a: 'Zeller Terminal 1 with the SIM plan is the top pick for most tradies in 2026. At 1.4% in-person rate, same-day settlement, and SIM connectivity that works independently of customer WiFi, it covers the widest range of tradie scenarios. Square Terminal is the best backup for zero-signal job sites due to its offline mode.' },
-  { q: 'Which EFTPOS has the lowest fees for tradies?', a: "Zeller has the lowest published flat-rate in-person fee at 1.4%. Square is 1.6%, Stripe is 1.7% + $0.10. Tyro's Payment Links are 1.4% including GST, but in-person rates require a quote." },
-  { q: 'Do tradies need a SIM-enabled terminal?', a: 'Yes, for most tradie work. Customer WiFi is unreliable, unavailable on new estates, and non-existent in commercial mechanical rooms, underground, or mid-renovation sites. A SIM-enabled terminal like Zeller Terminal 1 works on Optus mobile data independently of any site WiFi.' },
-  { q: 'Can tradies take card payments offline?', a: "Square Terminal supports offline payments — cards are accepted with no connectivity, then processed when you reconnect within 24 hours. There's a risk of later decline, but it's the best option for zero-signal sites. Zeller, Stripe, and Tyro all require active connectivity." },
-  { q: 'Is surcharging legal for tradies in Australia?', a: 'Tradies can pass on card processing fees as a surcharge, but the surcharge must not exceed the actual cost of acceptance. Excessive surcharging is banned by ASIC/ACCC. Many tradies absorb the 1.4% at Zeller rates rather than adding surcharge friction to their invoices.' },
-  { q: 'What is the best EFTPOS for emergency call-outs?', a: 'For emergency work like glaziers, plumbers, and electricians, you need a payment system that works at any hour without WiFi. Zeller Terminal 1 with SIM (Optus, $15/mo) is the primary pick. Square Terminal with offline mode is the backup for known dead zones.' },
+  { q: 'What is the best EFTPOS for tradies in Australia?', a: 'The best fit depends on your volume, transaction size, connectivity and software needs. Compare the published rates, hardware and rental in the calculator, then check provider eligibility and conditions.' },
+  { q: 'Which EFTPOS has the lowest fees for tradies?', a: pricingSummary },
+  { q: 'Do tradies need a SIM-enabled terminal?', a: 'A SIM-enabled terminal can help where customer WiFi is unavailable. Zeller Terminal 1x offers an optional Optus SIM plan; mobile coverage is still required, so a SIM will not solve a genuine signal dead zone.' },
+  { q: 'Can tradies take card payments offline?', a: offlineSummary },
+  { q: 'Can I pass card fees on to customers?', a: 'Zeller disabled card surcharging from 1 October 2026. Check current provider terms and card-scheme rules before choosing a setup based on surcharging; do not assume a zero merchant cost.' },
+  { q: 'What is the best EFTPOS for emergency call-outs?', a: 'Compare mobile coverage at your work sites, access to support and payout timing. A SIM-enabled terminal still requires a signal. Square Terminal supports eligible offline payments under its card, software and reconnection conditions; these payments may later decline.' },
 ]
 
 const HERO_IMAGES = {
@@ -171,8 +164,8 @@ export default function Home() {
   return (
     <>
       <Meta
-        title="Best EFTPOS for Australian Tradies (2026) — Zeller vs Square vs Stripe"
-        description="Compare the best EFTPOS for Australian tradies. Zeller (1.4%), Square, and Stripe compared on fees, portability, offline mode, and getting paid on-site — updated April 2026."
+        title="EFTPOS Comparison for Australian Tradies (2026) — Rates, Hardware & Rental"
+        description={`Compare EFTPOS for Australian tradies on published in-person rates, hardware, rental, connectivity and payout conditions — selected pricing checked ${pricingCheckedDisplay}.`}
         canonical="/"
         ogImage={OG_IMAGES[heroVariant]}
         jsonLd={jsonLd}
@@ -211,13 +204,13 @@ export default function Home() {
               px-4 py-3 backdrop-blur-sm">
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
-                  2026 Top Pick
+                  Device option
                 </span>
                 <span className="text-white/20 text-xs">·</span>
-                <span className="text-white font-bold text-sm">Zeller Terminal 1</span>
+                <span className="text-white font-bold text-sm">Zeller Terminal 1x</span>
               </div>
               <div className="flex items-center gap-1.5 flex-wrap">
-                {['1.4% rate', '$0/mo fee', 'SIM-enabled', 'Same-day pay'].map(tag => (
+                {[`${zellerCells.rate.label} rate`, `${zellerCells.monthly.label} base`, 'Optional SIM extra', 'Same-day to Zeller account'].map(tag => (
                   <span key={tag} className="text-[11px] text-white/55 bg-white/[0.07] border border-white/[0.10] px-2 py-0.5 rounded-lg">
                     {tag}
                   </span>
@@ -285,7 +278,7 @@ export default function Home() {
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
               {[
                 { value: '100,000+', label: 'AU businesses using Zeller' },
-                { value: 'Apr 2026', label: 'Last verified' },
+                { value: pricingCheckedDisplay, label: 'Selected pricing checked' },
                 { value: 'Australian', label: 'ABN 77 133 011 874' },
               ].map(s => (
                 <div key={s.label} className="flex items-center gap-2">
@@ -327,13 +320,12 @@ export default function Home() {
           <div className="marquee-track py-3">
             {[...Array(2)].map((_, pass) => (
               <div key={pass} className="flex items-center gap-0 flex-shrink-0">
-                {[
-                  { name: 'Zeller',  rate: '1.4%',       note: 'SIM + same-day', accent: '#22c55e' },
-                  { name: 'Square',  rate: '1.6%',       note: 'offline mode',   accent: '#60a5fa' },
-                  { name: 'Stripe',  rate: '1.7%+$0.10', note: 'invoicing API',  accent: '#a78bfa' },
-                  { name: 'Tyro',    rate: 'Quote',       note: 'volume rates',   accent: '#fb923c' },
-                  { name: 'Shift4',  rate: '$0 merchant', note: 'surcharging',    accent: '#94a3b8' },
-                ].map(p => (
+                {providers.map(provider => ({
+                  name: provider.name,
+                  rate: comparisonById[provider.id].rate.label,
+                  note: provider.id === 'tyro' || provider.id === 'shift4' ? comparisonById[provider.id].monthly.label : 'in-person',
+                  accent: provider.logo_colour,
+                })).map(p => (
                   <div
                     key={`${pass}-${p.name}`}
                     className="flex items-center gap-3 px-7 border-r border-white/[0.06] whitespace-nowrap"
@@ -356,7 +348,7 @@ export default function Home() {
           <div className="flex items-end justify-between mb-5 gap-4">
             <div>
               <h2 className="text-2xl font-bold text-brand-dark">Compare EFTPOS Providers for Australian Tradies</h2>
-              <p className="text-slate-500 text-sm mt-1">Green = category winner. Tap any name for the full review.</p>
+              <p className="text-slate-500 text-sm mt-1">Compare the rate, hardware and monthly costs. Tap any name for the full review.</p>
             </div>
             <Link to="/providers" className="text-sm font-semibold text-brand-blue hover:underline whitespace-nowrap">
               All reviews →
@@ -364,7 +356,7 @@ export default function Home() {
           </div>
           <ProviderComparison />
           <p className="text-xs text-slate-400 mt-3">
-            Tyro in-person rate requires a quote. Verify all rates with providers before signing up.
+            Tyro standard pricing includes terminal rental. Shift4 uses a tailored quote with a monthly minimum. Verify eligibility and all rates with providers before signing up.
             {' '}Some links on this site may be referral links — this does not affect our editorial rankings.
           </p>
 
@@ -392,7 +384,7 @@ export default function Home() {
       <section className="section-alt py-10 sm:py-12">
         <div className="container-page">
           <h2 className="text-2xl font-bold text-brand-dark mb-1">Which EFTPOS is Right for Your Work?</h2>
-          <p className="text-slate-500 text-sm mb-6">Common tradie scenarios — and the right provider for each.</p>
+          <p className="text-slate-500 text-sm mb-6">Common tradie scenarios and payment options to compare.</p>
           <div className="grid sm:grid-cols-2 gap-4">
             {[
               {
@@ -401,7 +393,7 @@ export default function Home() {
                 body: 'Customer WiFi is unavailable on new estates, commercial sites, and mid-reno houses. You need a SIM-enabled terminal.',
                 pick: 'Zeller',
                 pickId: 'zeller',
-                why: '1.4% · Optus SIM · $0/mo fee',
+                why: `${zellerCells.rate.label} · ${zellerCells.sim.label} SIM extra`,
               },
               {
                 icon: '📵',
@@ -413,11 +405,11 @@ export default function Home() {
               },
               {
                 icon: '⚡',
-                heading: 'Same-day settlement for material runs',
-                body: 'Emergency call-out complete — need funds in your account before the hardware store closes.',
+                heading: 'Plan material purchases around settlement',
+                body: 'Zeller settlement timing depends on the account you choose. Check when funds will settle before committing them to materials.',
                 pick: 'Zeller',
                 pickId: 'zeller',
-                why: 'Same-day to Zeller account · next business day external',
+                why: 'Nightly to Zeller Transaction Account · next business day external · provider conditions apply',
               },
               {
                 icon: '💻',
@@ -434,7 +426,7 @@ export default function Home() {
                   <h3 className="text-sm font-bold text-brand-dark leading-snug mb-1">{s.heading}</h3>
                   <p className="text-xs text-slate-500 leading-relaxed mb-3">{s.body}</p>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-semibold text-slate-500">Best pick:</span>
+                    <span className="text-xs font-semibold text-slate-500">Option:</span>
                     <AffiliateButton
                       providerId={s.pickId}
                       label={`usecase-${s.pickId}`}
@@ -464,12 +456,12 @@ export default function Home() {
         <div className="container-page">
           <div className="bg-brand-dark rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-8">
             <div className="flex-1 min-w-0">
-              <p className="text-amber-400 text-xs font-bold uppercase tracking-widest mb-1">Our top pick for most tradies</p>
+              <p className="text-amber-400 text-xs font-bold uppercase tracking-widest mb-1">An on-site setup to compare</p>
               <h2 className="text-xl sm:text-2xl font-bold text-white leading-snug">
-                Zeller Terminal 1 — lowest rate, SIM-enabled, no lock-in
+                Zeller Terminal 1x — optional SIM, no lock-in
               </h2>
               <p className="text-slate-400 text-sm mt-1.5">
-                1.4% in-person · $0 monthly fee · Optus SIM ($15/mo optional) · Same-day settlement
+                {zellerCells.rate.label} in-person · {zellerCells.monthly.label} base · {zellerCells.sim.label} optional SIM · same day to Zeller account
               </p>
             </div>
             <div className="flex flex-col sm:items-end gap-2.5 flex-shrink-0">
@@ -531,7 +523,7 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
-              { to: '/blog/zeller-terminal-1-review-2026', label: 'Zeller Terminal 1 Review (2026)', desc: 'Lowest rate, SIM card, same-day settlement — detailed tradie verdict.' },
+              { to: '/blog/zeller-terminal-1-review-2026', label: 'Zeller Terminal Review (2026)', desc: 'Hardware, optional SIM and settlement — detailed tradie verdict.' },
               { to: '/blog/zeller-vs-square-vs-stripe-eftpos-tradies-2026', label: 'Zeller vs Square vs Stripe', desc: 'Head-to-head comparison at every monthly volume.' },
               { to: '/blog/stripe-terminal-review-2026', label: 'Stripe Terminal Review (2026)', desc: 'The right choice if you invoice digitally or take online deposits.' },
             ].map(({ to, label, desc }) => (

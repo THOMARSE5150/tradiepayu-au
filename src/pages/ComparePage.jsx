@@ -10,19 +10,20 @@ import AffiliateButton from '../components/AffiliateButton'
 
 import siteMeta from '../data/site-meta.json'
 import { SITE_URL as SITE, BRAND_NAME } from '../constants/brand'
+import { getComparisonCells } from '../utils/providerComparison'
 
 const PAIR_SEO = {
   'zeller-vs-tyro': {
     title: 'Zeller vs Tyro (2026): Which EFTPOS Costs Less for Tradies?',
-    description: 'Compare Zeller and Tyro on published rates, quote-based pricing, contracts, surcharging, SIM connectivity, settlement timing, and mobile tradie fit.',
+    description: 'Compare Zeller and Tyro on standard in-person rates, rental, quote-based pricing, contracts, SIM connectivity, settlement timing, and mobile tradie fit.',
   },
   'zeller-vs-square': {
     title: 'Zeller vs Square for Tradies: Fees, Hardware & Payout Speed Compared',
-    description: 'Compare Zeller and Square on published rates, hardware costs, payout timing, offline mode, SIM options, surcharging, and mobile tradie fit.',
+    description: 'Compare Zeller and Square on published rates, hardware costs, payout timing, conditional offline mode, SIM options, and mobile tradie fit.',
   },
   'square-vs-tyro': {
     title: 'Square vs Tyro (2026): Which EFTPOS Fits Mobile Tradies?',
-    description: 'Square offers offline mode for zero-signal jobs; Tyro suits higher-volume operators. Compare fees, surcharging, hardware, contracts, settlement, and mobile fit.',
+    description: 'Compare Square Terminal and Tyro Pro Lite on in-person fees, rental, conditional offline support, hardware, settlement, and mobile fit.',
   },
 }
 
@@ -37,52 +38,48 @@ function canonicalPair(providerA, providerB) {
 }
 
 function rateText(provider) {
-  const rate = provider.fees?.in_person_percent
-  if (!rate) return 'quote required'
-
-  const fixedCents = provider.fees?.in_person_fixed_cents
-  return fixedCents ? `${rate}% + $${(fixedCents / 100).toFixed(2)}` : `${rate}%`
+  return getComparisonCells(provider).rate.label
 }
 
 function feeDifferenceText(providerA, providerB) {
-  const rateA = providerA.fees?.in_person_percent
-  const rateB = providerB.fees?.in_person_percent
-
-  if (!rateA || !rateB) {
-    return `${providerA.name}: ${rateText(providerA)}. ${providerB.name}: ${rateText(providerB)}.`
-  }
-
-  const cheaper = rateA <= rateB ? providerA : providerB
-  const difference = Math.abs(rateA - rateB).toFixed(1)
-  return `${cheaper.name} is ${difference}% lower on published in-person rates.`
+  return `${providerA.name}: ${rateText(providerA)}. ${providerB.name}: ${rateText(providerB)}. Total cost also depends on transaction count, rental and optional services.`
 }
 
 function hardwareText(provider) {
-  const firstTerminal = provider.hardware?.[0]
-  if (firstTerminal?.price_aud) return `$${firstTerminal.price_aud} terminal`
-  if (firstTerminal?.rental) return 'terminal rental'
-  return 'quote required'
+  return getComparisonCells(provider).hardware.label
 }
 
 function settlementText(provider) {
-  if (provider.settlement?.same_day_available) return 'same-day settlement available'
-  if (provider.settlement?.standard_days != null) {
-    const days = provider.settlement.standard_days
-    return `${days} business day${days === 1 ? '' : 's'}`
-  }
-
-  return 'check settlement timing'
+  const settlement = getComparisonCells(provider).settlement
+  return settlement.type === 'quote'
+    ? provider.settlement?.notes || settlement.label
+    : settlement.label
 }
 
 function mobileText(provider) {
-  if (provider.sim_plan?.available && provider.offline_mode?.available) return 'SIM plus offline mode'
-  if (provider.sim_plan?.available) {
-    return provider.sim_plan.cost_monthly_aud
-      ? `$${provider.sim_plan.cost_monthly_aud}/mo SIM option`
-      : 'SIM option'
+  const sim = getComparisonCells(provider).sim
+  if (provider.sim_plan?.available === true) return `Mobile connectivity: ${sim.label}`
+  if (provider.hardware?.[0]?.connectivity?.includes('Bluetooth')) {
+    return 'Paired phone/tablet connectivity; data costs depend on your plan'
   }
-  if (provider.offline_mode?.available) return 'offline mode for zero-signal jobs'
-  return 'WiFi or hotspot required'
+  if (provider.sim_plan?.available === false) return 'Wi-Fi, Ethernet option or phone hotspot; no direct SIM'
+  return 'Connectivity not published'
+}
+
+function offlineText(provider) {
+  return provider.offline_mode?.notes || getComparisonCells(provider).offline.label
+}
+
+function recurringText(provider) {
+  return getComparisonCells(provider).monthly.label
+}
+
+function pricingCheckedText(providerA, providerB) {
+  if (!providerA.pricingLastVerified || providerA.pricingLastVerified !== providerB.pricingLastVerified) {
+    return 'See provider sources for pricing dates'
+  }
+  const date = new Date(`${providerA.pricingLastVerified}T00:00:00Z`)
+  return `Pricing checked ${date.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}`
 }
 
 function comparisonTitle(canonicalSlug, providerA, providerB) {
@@ -93,11 +90,11 @@ function comparisonDescription(canonicalSlug, providerA, providerB) {
   return PAIR_SEO[canonicalSlug]?.description || `${providerA.name} vs ${providerB.name}: side-by-side rates, hardware, SIM connectivity, offline mode, and settlement speed for Australian tradies. Which one is right for your trade?`
 }
 
-function quickAnswerRows(providerA, providerB, winner, loser) {
+function quickAnswerRows(providerA, providerB, winner) {
   return [
     {
       label: 'Quick answer',
-      text: `${winner.name} is the stronger default; ${loser.name} fits ${loser.best_for[0].toLowerCase()}.`,
+      text: `Compare the selected terminal plans against your transaction count, rental and connectivity needs. Editorial scores do not establish the cheapest plan.`,
     },
     {
       label: 'Fees',
@@ -125,7 +122,7 @@ function quickAnswerRows(providerA, providerB, winner, loser) {
 function Cell({ value, positive, className = '' }) {
   if (value === true)  return <span className={`flex items-center gap-1 font-semibold text-green-600 ${className}`}><Check size={14} strokeWidth={2.5} /> Yes</span>
   if (value === false) return <span className={`flex items-center gap-1 text-slate-400 ${className}`}><X size={14} strokeWidth={2.5} /> No</span>
-  return <span className={`${positive ? 'text-brand-blue font-semibold' : 'text-brand-dark'} ${className}`}>{value ?? '—'}</span>
+  return <span className={`${positive ? 'text-brand-blue font-semibold' : 'text-brand-dark'} ${className}`}>{value ?? 'Not published'}</span>
 }
 
 function CompareRow({ label, note, v1, v2, pos1, pos2 }) {
@@ -163,8 +160,7 @@ export default function ComparePage() {
   const description = comparisonDescription(canonicalSlug, p1, p2)
   const canonical = `/compare/${canonicalSlug}`
   const winner = p1.score_overall >= p2.score_overall ? p1 : p2
-  const loser = winner.id === p1.id ? p2 : p1
-  const quickRows = quickAnswerRows(p1, p2, winner, loser)
+  const quickRows = quickAnswerRows(p1, p2, winner)
 
   const crumbs = [
     { label: 'Home', href: '/' },
@@ -176,92 +172,44 @@ export default function ComparePage() {
   const faqs = (() => {
     const items = []
 
-    // Rate comparison
-    if (p1.fees.in_person_percent && p2.fees.in_person_percent) {
-      const cheaper = p1.fees.in_person_percent <= p2.fees.in_person_percent ? p1 : p2
-      const pricier = cheaper.id === p1.id ? p2 : p1
-      items.push({
-        q: `Is ${p1.name} or ${p2.name} cheaper for tradies?`,
-        a: `${cheaper.name} has the lower in-person rate at ${cheaper.fees.in_person_percent}% vs ${pricier.name}'s ${pricier.fees.in_person_percent}%. At $10,000/month in card revenue, ${cheaper.name} saves $${Math.round((pricier.fees.in_person_percent - cheaper.fees.in_person_percent) * 100)} per month — $${Math.round((pricier.fees.in_person_percent - cheaper.fees.in_person_percent) * 1200)}/year. The better choice depends on your volume and connectivity needs.`,
-      })
-    } else {
-      items.push({
-        q: `Which is cheaper — ${p1.name} or ${p2.name}?`,
-        a: `${p1.fees.in_person_percent ? p1.name + ' has a flat ' + p1.fees.in_person_percent + '% rate' : p1.name + ' uses a quote-based pricing model'}. ${p2.fees.in_person_percent ? p2.name + ' charges ' + p2.fees.in_person_percent + '%' : p2.name + ' also requires a quote'}. Get written terms from both before committing.`,
-      })
-    }
+    // Compare complete fee structures without declaring a winner from percentages alone.
+    items.push({
+      q: `Is ${p1.name} or ${p2.name} cheaper for tradies?`,
+      a: `${feeDifferenceText(p1, p2)} ${p1.name} recurring costs: ${recurringText(p1)}. ${p2.name} recurring costs: ${recurringText(p2)}. Hardware: ${hardwareText(p1)}; ${hardwareText(p2)}. Compare domestic in-person payments at the same volume and transaction count in the calculator; quote-only plans cannot be ranked without complete written pricing.`,
+    })
 
-    // SIM / connectivity
-    const simProvider = [p1, p2].find(p => p.sim_plan.available)
-    const noSimProvider = [p1, p2].find(p => !p.sim_plan.available)
-    if (simProvider && noSimProvider) {
-      items.push({
-        q: `Which works better in dead zones and buildings without WiFi?`,
-        a: `${simProvider.name} has a built-in SIM plan (${simProvider.sim_plan.cost_monthly_aud ? '$' + simProvider.sim_plan.cost_monthly_aud + '/month' : 'included'}) that works independently of customer WiFi — ideal for switchboard rooms, plant rooms, and new estate sites. ${noSimProvider.name} requires WiFi or a phone hotspot. ${noSimProvider.offline_mode?.available ? `${noSimProvider.name}'s offline mode compensates for zero-signal sites.` : ''}`,
-      })
-    } else if (p1.sim_plan.available && p2.sim_plan.available) {
-      items.push({
-        q: `Do both ${p1.name} and ${p2.name} work without WiFi?`,
-        a: `Both offer SIM or mobile connectivity options. ${p1.name}: ${p1.sim_plan.notes || 'SIM available'}. ${p2.name}: ${p2.sim_plan.notes || 'SIM available'}. Compare costs and network coverage before deciding.`,
-      })
-    }
+    // A mobile backup still needs coverage; it is not offline acceptance.
+    items.push({
+      q: `How do ${p1.name} and ${p2.name} connect on job sites?`,
+      a: `${p1.name}: ${mobileText(p1)}. ${p2.name}: ${mobileText(p2)}. Mobile connections require coverage. A SIM or phone hotspot does not guarantee payments in a dead zone.`,
+    })
+    items.push({
+      q: `Can ${p1.name} or ${p2.name} take payments without a signal?`,
+      a: `${p1.name}: ${offlineText(p1)} ${p2.name}: ${offlineText(p2)} Confirm the selected device and app support, upload deadline and merchant risk before relying on offline payments.`,
+    })
+    items.push({
+      q: `How quickly do ${p1.name} and ${p2.name} settle funds?`,
+      a: `${p1.name}: ${settlementText(p1)}. ${p2.name}: ${settlementText(p2)}. Account, cutoff and provider conditions apply; confirm the payout schedule before signing.`,
+    })
 
-    // Offline mode
-    const offlineProvider = [p1, p2].find(p => p.offline_mode.available)
-    const noOfflineProvider = [p1, p2].find(p => !p.offline_mode.available)
-    if (offlineProvider && noOfflineProvider) {
-      items.push({
-        q: `Which works in zero-signal environments — underground, tunnels, or thick concrete?`,
-        a: `${offlineProvider.name} supports offline payment mode — you can take payments without any connectivity and process them when signal is restored. ${noOfflineProvider.name} requires an active connection at all times. For electricians working in underground switchboards or glaziers replacing windows in basement car parks, ${offlineProvider.name} is the safer choice.`,
-      })
-    }
+    // Online channels must not inherit terminal transaction pricing.
+    items.push({
+      q: `Are invoice and Payment Links fees the same as terminal payments?`,
+      a: `Invoicing and Payment Links are online payments, with separate fees, optional services and eligibility conditions. The in-person rates above do not apply automatically. Invoicing tools and standalone Payment Links are different products; confirm the feature and current online pricing you need with each provider.`,
+    })
 
-    // Settlement
-    const fasterSettle = p1.settlement.same_day_available && !p2.settlement.same_day_available ? p1
-      : p2.settlement.same_day_available && !p1.settlement.same_day_available ? p2 : null
-    if (fasterSettle) {
-      const other = fasterSettle.id === p1.id ? p2 : p1
-      items.push({
-        q: `Which settles funds faster — ${p1.name} or ${p2.name}?`,
-        a: `${fasterSettle.name} offers same-day settlement${fasterSettle.settlement.same_day_condition ? ' when settling to ' + fasterSettle.settlement.same_day_condition : ''}. ${other.name} settles in ${other.settlement.standard_days != null ? other.settlement.standard_days + ' business day(s)' : 'a standard timeframe'}. For cash-flow-sensitive sole traders, same-day access to funds can make a meaningful difference.`,
-      })
-    } else {
-      items.push({
-        q: `How quickly do ${p1.name} and ${p2.name} settle funds?`,
-        a: `${p1.name} settles in ${p1.settlement.same_day_available ? 'same day (to ' + (p1.settlement.same_day_condition || 'account') + ')' : (p1.settlement.standard_days != null ? p1.settlement.standard_days + ' business day(s)' : 'a standard timeframe')}. ${p2.name} settles in ${p2.settlement.same_day_available ? 'same day (to ' + (p2.settlement.same_day_condition || 'account') + ')' : (p2.settlement.standard_days != null ? p2.settlement.standard_days + ' business day(s)' : 'a standard timeframe')}.`,
-      })
-    }
-
-    // Invoicing
-    if (p1.invoicing !== p2.invoicing) {
-      const hasInvoice = p1.invoicing ? p1 : p2
-      const noInvoice = hasInvoice.id === p1.id ? p2 : p1
-      items.push({
-        q: `Which is better for sending invoices to builders and commercial clients?`,
-        a: `${hasInvoice.name} has built-in invoicing — you can send professional tax invoices with a payment link directly from the app. ${noInvoice.name} does not include an invoicing feature. For builders, concreters, or any trade billing to commercial accounts on 14–30 day terms, ${hasInvoice.name} is the stronger choice.`,
-      })
-    } else if (p1.invoicing && p2.invoicing) {
-      items.push({
-        q: `Do both ${p1.name} and ${p2.name} support invoicing?`,
-        a: `Yes — both providers support sending invoices with payment links. ${p1.name} charges ${p1.fees.invoice_percent ? p1.fees.invoice_percent + '%' + (p1.fees.invoice_fixed_cents ? ' + $' + (p1.fees.invoice_fixed_cents / 100).toFixed(2) : '') : 'a variable rate'} for invoice payments. ${p2.name} charges ${p2.fees.invoice_percent ? p2.fees.invoice_percent + '%' + (p2.fees.invoice_fixed_cents ? ' + $' + (p2.fees.invoice_fixed_cents / 100).toFixed(2) : '') : 'a variable rate'}.`,
-      })
-    }
-
-    // Monthly fee / contract
-    const noFeeProviders = [p1, p2].filter(p => p.fees.monthly_fee === 0)
-    if (noFeeProviders.length === 2) {
-      items.push({
-        q: `Do ${p1.name} or ${p2.name} charge a monthly fee?`,
-        a: `Neither ${p1.name} nor ${p2.name} charges a monthly fee. Both are pay-as-you-go — you only pay when you take a card payment. ${p1.contract ? p1.name + ': ' + p1.contract + '. ' : ''}${p2.contract ? p2.name + ': ' + p2.contract + '.' : ''}`,
-      })
-    }
+    // Rental and minimum merchant-service fees are not a zero monthly total.
+    items.push({
+      q: `What monthly costs should I compare for ${p1.name} and ${p2.name}?`,
+      a: `${p1.name}: ${recurringText(p1)}. ${p2.name}: ${recurringText(p2)}. Processing charges, optional SIM/data and software can add costs. ${p1.contract ? p1.name + ': ' + p1.contract + '. ' : ''}${p2.contract ? p2.name + ': ' + p2.contract + '.' : ''}`,
+    })
 
     // Overall winner
     const winner = p1.score_overall >= p2.score_overall ? p1 : p2
     const loser = winner.id === p1.id ? p2 : p1
     items.push({
-      q: `Which should a sole-trader tradie choose — ${p1.name} or ${p2.name}?`,
-      a: `For most sole-trader tradies, ${winner.name} is the better default (${winner.score_overall}/10 vs ${loser.score_overall}/10). ${winner.best_for.slice(0, 2).join(', ')}. However, ${loser.name} is the better fit if you need: ${loser.best_for.slice(0, 2).join(', ')}. If you work in genuine zero-signal environments, prioritise connectivity features over rate.`,
+      q: `How should a sole-trader tradie choose between ${p1.name} and ${p2.name}?`,
+      a: `The existing editorial scores are ${winner.name} ${winner.score_overall}/10 and ${loser.name} ${loser.score_overall}/10; these are not a cost ranking or a fresh review of every feature. ${p1.name} lists these use cases: ${p1.best_for.slice(0, 2).join(', ')}. ${p2.name}: ${p2.best_for.slice(0, 2).join(', ')}. Compare complete costs and confirm connectivity for your jobs before choosing.`,
     })
 
     return items
@@ -305,7 +253,7 @@ export default function ComparePage() {
       '@type':    'ItemList',
       '@id':      `${SITE}${canonical}#comparison`,
       name:       `${p1.name} vs ${p2.name} — EFTPOS Comparison for Australian Tradies (2026)`,
-      description: `${winner.name} is the recommended EFTPOS for most Australian tradies in a ${p1.name} vs ${p2.name} comparison, rated ${winner.score_overall}/10. ${winner.best_for[0]}.`,
+      description: `${p1.name} and ${p2.name}: published in-person fees, selected terminal hardware and connectivity. Existing editorial-score order is not a cheapest-price ranking.`,
       numberOfItems: 2,
       itemListElement: [
         {
@@ -318,19 +266,6 @@ export default function ComparePage() {
             description: `${winner.best_for.slice(0, 2).join('. ')}.`,
             image:    `${SITE}${winner.product_image ?? `/images/providers/${winner.id}.jpg`}`,
             brand:    { '@type': 'Brand', name: winner.name },
-            ...(winner.fees?.in_person_percent && {
-              offers: {
-                '@type':  'Offer',
-                availability: 'https://schema.org/InStock',
-                seller:   { '@type': 'Organization', name: BRAND_NAME, url: SITE },
-                priceSpecification: {
-                  '@type':       'UnitPriceSpecification',
-                  price:         winner.fees.in_person_percent,
-                  priceCurrency: 'AUD',
-                  unitText:      'PERCENT',
-                },
-              },
-            }),
           },
         },
         {
@@ -349,19 +284,20 @@ export default function ComparePage() {
     },
   ]
 
-  const rate1 = p1.fees.in_person_percent ? `${p1.fees.in_person_percent}%` : 'Contact for rate'
-  const rate2 = p2.fees.in_person_percent ? `${p2.fees.in_person_percent}%` : 'Contact for rate'
-  const rateNote = (!p1.fees.in_person_percent || !p2.fees.in_person_percent) ? 'Quote-based — varies by volume' : null
-  const hw1 = p1.hardware[0]?.price_aud ? `$${p1.hardware[0].price_aud}` : p1.hardware[0]?.rental ? 'Rental' : '—'
-  const hw2 = p2.hardware[0]?.price_aud ? `$${p2.hardware[0].price_aud}` : p2.hardware[0]?.rental ? 'Rental' : '—'
-  const sim1 = p1.sim_plan.available ? (p1.sim_plan.cost_monthly_aud ? `$${p1.sim_plan.cost_monthly_aud}/mo` : 'Included') : false
-  const sim2 = p2.sim_plan.available ? (p2.sim_plan.cost_monthly_aud ? `$${p2.sim_plan.cost_monthly_aud}/mo` : 'Included') : false
-  const settle1 = p1.settlement.same_day_available ? 'Same day' : p1.settlement.standard_days != null ? `${p1.settlement.standard_days}d` : 'Contact'
-  const settle2 = p2.settlement.same_day_available ? 'Same day' : p2.settlement.standard_days != null ? `${p2.settlement.standard_days}d` : 'Contact'
-  const conn1 = p1.sim_plan.available ? 'SIM ✓' : p1.offline_mode.available ? 'Offline ✓' : 'WiFi only'
-  const conn2 = p2.sim_plan.available ? 'SIM ✓' : p2.offline_mode.available ? 'Offline ✓' : 'WiFi only'
-  const c1Better = !!(p1.sim_plan.available || p1.offline_mode.available)
-  const c2Better = !!(p2.sim_plan.available || p2.offline_mode.available)
+  const cells1 = getComparisonCells(p1)
+  const cells2 = getComparisonCells(p2)
+  const rate1 = cells1.rate.label
+  const rate2 = cells2.rate.label
+  const rateNote = 'Domestic in-person processing; fixed fee per successful payment. Online payments priced separately.'
+  const hw1 = hardwareText(p1)
+  const hw2 = hardwareText(p2)
+  const sim1 = cells1.sim.label
+  const sim2 = cells2.sim.label
+  const settle1 = settlementText(p1)
+  const settle2 = settlementText(p2)
+  const conn1 = mobileText(p1)
+  const conn2 = mobileText(p2)
+  const pricingChecked = pricingCheckedText(p1, p2)
 
   return (
     <>
@@ -377,7 +313,7 @@ export default function ComparePage() {
           <Breadcrumb crumbs={crumbs} />
           <div className="hero-meta">
             <span className="inline-block px-2 py-0.5 bg-white/10 text-white/70 rounded text-xs font-semibold">Head-to-Head</span>
-            <span>·</span><span>Updated {siteMeta.lastVerifiedDisplay}</span>
+            <span>·</span><span>{pricingChecked}</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-bold text-white leading-tight mt-3">
             {p1.name} vs {p2.name} for Australian Tradies
@@ -410,17 +346,17 @@ export default function ComparePage() {
         const loser   = winner.id === p1.id ? p2 : p1
         return (
           <section aria-label="Comparison Verdict" className="bg-white border-b border-slate-100">
-            <p className="sr-only">{winner.name} is the better EFTPOS choice for most Australian tradies compared to {loser.name}.</p>
+            <p className="sr-only">Editorial scores compare existing provider assessments; they do not determine the cheapest plan.</p>
             <div className="container-page max-w-2xl py-5 sm:py-6">
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-                <span className="flex-shrink-0 text-[11px] font-bold uppercase tracking-widest text-slate-400 hidden sm:block">Verdict</span>
+                <span className="flex-shrink-0 text-[11px] font-bold uppercase tracking-widest text-slate-400 hidden sm:block">Editorial score</span>
                 <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
                   <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style={{ background: winner.logo_colour }}>{winner.logo_text}</div>
                   <div className="min-w-0">
-                    <p className="font-extrabold text-brand-dark text-[15px] sm:text-base leading-tight">Best for most tradies → {winner.name}</p>
+                    <p className="font-extrabold text-brand-dark text-[15px] sm:text-base leading-tight">Higher existing score → {winner.name}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <span className="text-xs font-semibold text-brand-blue bg-blue-50 px-1.5 py-0.5 rounded flex-shrink-0">{winner.score_overall}/10</span>
-                      <p className="text-xs text-slate-400 leading-snug">{winner.best_for[0]} · {loser.name} is better for: {loser.best_for[0].toLowerCase()}</p>
+                      <p className="text-xs text-slate-400 leading-snug">{loser.name}: {loser.score_overall}/10 · Compare costs below</p>
                     </div>
                   </div>
                 </div>
@@ -460,25 +396,22 @@ export default function ComparePage() {
               {
                 label: 'In-person rate',
                 v1: rate1, v2: rate2,
-                p1Better: p1.fees.in_person_percent != null && (p2.fees.in_person_percent == null || p1.fees.in_person_percent <= p2.fees.in_person_percent),
-                p2Better: p2.fees.in_person_percent != null && (p1.fees.in_person_percent == null || p2.fees.in_person_percent < p1.fees.in_person_percent),
+                p1Better: false, p2Better: false,
               },
               {
                 label: 'Connectivity',
                 v1: conn1, v2: conn2,
-                p1Better: c1Better, p2Better: c2Better,
+                p1Better: false, p2Better: false,
               },
               {
                 label: 'Settlement',
                 v1: settle1, v2: settle2,
-                p1Better: p1.settlement.same_day_available && !p2.settlement.same_day_available,
-                p2Better: p2.settlement.same_day_available && !p1.settlement.same_day_available,
+                p1Better: false, p2Better: false,
               },
               {
                 label: 'Hardware',
                 v1: hw1, v2: hw2,
-                p1Better: !!p1.hardware[0]?.price_aud && (!p2.hardware[0]?.price_aud || p1.hardware[0].price_aud <= p2.hardware[0].price_aud),
-                p2Better: !!p2.hardware[0]?.price_aud && (!p1.hardware[0]?.price_aud || p2.hardware[0].price_aud < p1.hardware[0].price_aud),
+                p1Better: false, p2Better: false,
               },
             ].map((item, i) => (
               <div key={i}>
@@ -515,13 +448,14 @@ export default function ComparePage() {
             {/* Rows */}
             <div className="px-5">
               <CompareRow label="In-person rate" note={rateNote} v1={rate1} v2={rate2} />
-              <CompareRow label="SIM plan" note="No customer WiFi needed" v1={sim1 || false} v2={sim2 || false} pos1={!!p1.sim_plan.available} pos2={!!p2.sim_plan.available} />
-              <CompareRow label="Offline mode" note="Zero-signal environments" v1={p1.offline_mode.available || false} v2={p2.offline_mode.available || false} />
+              <CompareRow label="SIM plan" note="Mobile coverage required" v1={sim1} v2={sim2} />
+              <CompareRow label="Offline mode" note="Device, app and upload conditions apply" v1={cells1.offline.label} v2={cells2.offline.label} />
               <CompareRow label="Settlement" v1={settle1} v2={settle2} />
               <CompareRow label="Hardware" v1={hw1} v2={hw2} />
-              <CompareRow label="Invoicing" v1={p1.invoicing || false} v2={p2.invoicing || false} />
-              <CompareRow label="Payment links" v1={p1.payment_links || false} v2={p2.payment_links || false} />
-              <CompareRow label="Recurring billing" v1={p1.recurring_billing || false} v2={p2.recurring_billing || false} />
+              <CompareRow label="Monthly costs" note="Processing and optional services extra; minimum fees are a floor, not an added charge" v1={cells1.monthly.label} v2={cells2.monthly.label} />
+              <CompareRow label="Invoicing" v1={p1.invoicing ?? 'Not published'} v2={p2.invoicing ?? 'Not published'} />
+              <CompareRow label="Payment links" v1={p1.payment_links ?? 'Not published'} v2={p2.payment_links ?? 'Not published'} />
+              <CompareRow label="Recurring billing" v1={p1.recurring_billing ?? 'Not published'} v2={p2.recurring_billing ?? 'Not published'} />
               <CompareRow label="Contract" v1={p1.contract} v2={p2.contract} />
             </div>
           </div>
@@ -531,7 +465,7 @@ export default function ComparePage() {
       {/* Editorial note */}
       <div className="container-page max-w-2xl -mt-2 pb-4">
         <p className="text-xs text-slate-400 text-center leading-relaxed">
-          Ranked by published in-person rate, SIM connectivity, settlement speed, and offline capability — not by commercial arrangement.{' '}
+          Editorial scores predate this pricing check and do not establish the cheapest plan. Compare percentage and fixed fees, rental, hardware, minimum fees and optional services.{' '}
           <Link to="/about" className="hover:text-slate-300 underline underline-offset-2">See methodology →</Link>
           {' '}· Some links may earn a small commission.{' '}
           <Link to="/disclaimer" className="hover:text-slate-300 underline underline-offset-2">Disclosure</Link>
@@ -605,7 +539,7 @@ export default function ComparePage() {
             ))}
           </div>
           <p className="text-xs text-slate-400 mt-6 text-center">
-            Rates verified April 2026. Confirm current rates at provider websites before signing up.
+            {pricingChecked}. Product, card type, account terms and optional services affect actual costs. Processing promotions and custom quotes are excluded from standard-rate comparisons; current hardware offers are marked. Other editorial content has not been freshly verified.
           </p>
         </div>
       </section>

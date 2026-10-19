@@ -20,28 +20,31 @@ const crumbs = [
 
 const setupSteps = [
   { title: 'Request a Shift4 quote', body: 'Contact Shift4 (formerly Smartpay) at shift4-au.com.au or via their local sales team. They will confirm eligibility and present a contract proposal.' },
-  { title: 'Review the contract terms carefully', body: 'Shift4 uses a rental contract model. Before signing, confirm in writing: the exact surcharge percentage passed to customers, the monthly terminal rental fee, the minimum contract term, and the early termination fee.' },
-  { title: 'Install the PAX A920 terminal', body: 'Shift4 deploys the PAX A920 — an Android EFTPOS terminal with SIM connectivity and a built-in printer. A Shift4 technician or courier will deliver and activate the terminal.' },
-  { title: 'Configure surcharging disclosure', body: 'You are legally required to disclose the surcharge to customers before they pay. Ensure the terminal displays the surcharge amount clearly on the payment screen, and add it to your invoices and price lists.' },
+  { title: 'Review the contract terms carefully', body: 'Before signing, request the tailored processing rate, all hardware/rental charges, the $100 + GST monthly minimum merchant service fee, contract term and any early termination charges in writing.' },
+  { title: 'Confirm the terminal and connectivity', body: 'Ask which terminal model your quote includes and confirm its receipt and hardware features. Shift4 advertises included 4G multi-network SIM connectivity plus WiFi/broadband; check coverage for your sites.' },
+  { title: 'Confirm merchant fees and the minimum', body: 'Budget for the merchant processing fees in your quote. If monthly merchant service fees fall below $100 + GST ($110 including GST), the difference is billed. Do not assume customer surcharging reimburses these costs.' },
   { title: 'Set up reporting', body: 'Log in to the Shift4 merchant portal to review daily settlements, transaction reports, and reconciliation. All settlements are processed through Shift4\'s system.' },
 ]
 const faqs = [
-  { q: 'What is Shift4 (formerly Smartpay)?', a: 'Shift4 is an Australian EFTPOS provider operating under the "zero-cost EFTPOS" model. The merchant pays nothing in processing fees — instead, customers pay a small surcharge at the point of sale. Hardware is rented rather than purchased outright.' },
-  { q: 'Is "zero cost EFTPOS" actually free?', a: 'For the merchant, yes — in terms of processing costs. But your customers pay the surcharge. Whether this is appropriate depends on your clientele. Tradies working with price-sensitive residential customers or in premium service contexts may find surcharging damages the customer relationship.' },
-  { q: 'What terminal does Shift4 use in Australia?', a: 'Shift4 primarily deploys the PAX A920 — an Android-based handheld EFTPOS terminal with a touchscreen, built-in printer, and mobile (SIM) connectivity. It supports tap, chip, and PIN.' },
-  { q: 'Does Shift4 have built-in mobile connectivity?', a: 'Yes — the A920 terminals promoted by Shift4 include built-in SIM connectivity. You are not reliant on customer WiFi, which makes them suitable for on-site tradie use.' },
-  { q: 'What are the risks of signing up with Shift4?', a: 'The main risk is contract lock-in. Unlike flat-rate providers (Zeller, Square), Shift4 does not publish its merchant service fee or contract terms publicly. Always request: the full merchant agreement, early termination fee, minimum term length, and total cost over the contract period before signing.' },
-  { q: 'How does Shift4 compare to Zeller for tradies?', a: "Zeller charges you 1.4% — transparent, no lock-in, no contract. Shift4 charges your customers a surcharge — you pay nothing, but the fee is opaque and contract terms vary. If your customers are comfortable with surcharging and you're cash-flow constrained, Shift4 has merit. If you want simplicity and transparency, Zeller wins." },
-  { q: 'How much does the surcharge cost the customer with Shift4?', a: "The surcharge passed to customers with Shift4 varies but is typically 1.5–2.0% of the transaction value. On a $500 plumbing job, the customer pays $7.50–$10 extra. On a $5,000 renovation, that's $75–$100. Whether customers accept this depends on context — it's common in hospitality but less expected from tradies." },
-  { q: 'Can I exit my Shift4 contract early?', a: 'Early termination fees with Shift4 vary by contract and are not publicly published. Before signing, request: the minimum contract term, the monthly rental fee for the terminal, and the exact early termination fee in dollar terms. Flat-rate providers like Zeller and Square have no contract and no exit fee — hardware is purchased outright.' },
+  { q: 'What is Shift4 (formerly Smartpay)?', a: 'Shift4 (formerly Smartpay) currently advertises Low Cost EFTPOS with a tailored processing quote. Merchant service fees have a $100 + GST monthly minimum ($110 including GST), with a shortfall billed when fees are below it. Hardware/rental pricing needs a written quote.' },
+  { q: 'Is "zero cost EFTPOS" actually free?', a: 'No unconditional zero-cost assumption is appropriate for the current product. Processing fees and the monthly minimum apply. Ordinary card-payment comparisons must not assume customer surcharging pays those merchant costs.' },
+  { q: 'Which Shift4 terminal will I receive?', a: 'Confirm the exact terminal model, hardware/rental costs and receipt features in your written quote. Included 4G multi-network SIM connectivity is advertised; the checked pricing does not establish a universal hardware/rental price.' },
+  { q: 'Does Shift4 have built-in mobile connectivity?', a: 'Shift4 advertises an included 4G multi-network SIM plus WiFi/broadband. The exact carrier set is not published in the checked source, so confirm coverage for your job sites. Mobile connectivity is not offline payment support.' },
+  { q: 'What are the risks of signing up with Shift4?', a: 'The tailored percentage and hardware/rental cost need written confirmation. The published monthly merchant service fee minimum is $100 + GST ($110 including GST); low-volume businesses may pay a shortfall. Request the full agreement, term, termination charges and total cost before signing.' },
+  { q: 'How does Shift4 compare to Zeller for tradies?', a: "Zeller publishes 1.4% including GST for ordinary standalone Terminal payments, with optional SIM costs. Shift4 needs a processing and hardware quote and has a $110 including GST monthly merchant service fee minimum. Compare full merchant-borne costs; a quote-only rate cannot be ranked as zero." },
+  { q: 'What cards are covered by the Shift4 tailored rate?', a: "Shift4 describes a tailored flat rate for standard cards. Amex can be added but is excluded from that flat rate; confirm the complete card-specific fees in your quote." },
+  { q: 'Can I exit my Shift4 contract early?', a: 'Confirm cancellation terms in the written agreement, including any minimum term, equipment return requirements and termination charges. Do not infer those costs from a missing published price.' },
 ]
 
 const SITE = 'https://tradiepayau.directory'
 const _p = providers.find(p => p.id === 'shift4')
 const lastVerified = _p?.lastVerified ?? '2026-04-05'
 const lastVerifiedDisplay = new Date(lastVerified).toLocaleString('en-AU', { month: 'long', year: 'numeric' })
+const pricingVerifiedDisplay = _p?.pricingLastVerified
+  ? new Date(_p.pricingLastVerified).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  : 'Not verified'
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'Review', inLanguage: 'en-AU', name: 'Shift4 for Australian Tradies — Full Review (2026)', description: 'Independent review of Shift4 (formerly Smartpay) EFTPOS for Australian tradies. Zero-cost surcharging model, PAX A920 terminal, built-in mobile connectivity.', url: `${SITE}/providers/shift4`, datePublished: '2026-01-15', dateModified: lastVerified, reviewRating: { '@type': 'Rating', ratingValue: '3.5', bestRating: '5', worstRating: '1' }, itemReviewed: { '@type': 'FinancialService', name: 'Shift4', url: 'https://www.shift4-au.com.au', description: 'EFTPOS provider (formerly Smartpay) offering zero-cost surcharging terminals on contract for Australian merchants.', aggregateRating: { '@type': 'AggregateRating', ratingValue: '3.5', reviewCount: '3', bestRating: '5', worstRating: '1' } }, author: { '@type': 'Organization', name: 'TradiePay AU Editorial Team', url: `${SITE}/about` }, publisher: { '@type': 'Organization', name: 'TradiePay AU', url: SITE } },
+  { '@context': 'https://schema.org', '@type': 'Review', inLanguage: 'en-AU', name: 'Shift4 for Australian Tradies — Full Review (2026)', description: 'Independent review of Shift4 (formerly Smartpay) EFTPOS for Australian tradies. Tailored processing pricing, a monthly minimum, and included mobile connectivity.', url: `${SITE}/providers/shift4`, datePublished: '2026-01-15', dateModified: lastVerified, reviewRating: { '@type': 'Rating', ratingValue: '3.5', bestRating: '5', worstRating: '1' }, itemReviewed: { '@type': 'FinancialService', name: 'Shift4', url: 'https://www.shift4-au.com.au', description: 'EFTPOS provider (formerly Smartpay) offering tailored EFTPOS pricing and included mobile connectivity for Australian merchants.', aggregateRating: { '@type': 'AggregateRating', ratingValue: '3.5', reviewCount: '3', bestRating: '5', worstRating: '1' } }, author: { '@type': 'Organization', name: 'TradiePay AU Editorial Team', url: `${SITE}/about` }, publisher: { '@type': 'Organization', name: 'TradiePay AU', url: SITE } },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: 'All Providers', item: `${SITE}/providers` }, { '@type': 'ListItem', position: 3, name: 'Shift4 Review', item: `${SITE}/providers/shift4` }] },
     { '@context': 'https://schema.org', '@type': 'HowTo', name: 'How to set up Shift4 for your trade business', step: setupSteps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.title, text: s.body })) },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
@@ -52,7 +55,7 @@ export default function Shift4Page() {
     <>
       <Meta
         title="Shift4 for Australian Tradies — Full Review (2026)"
-        description="Shift4 (formerly Smartpay) reviewed for Australian tradies. Zero-cost surcharging model, PAX A920 terminal, built-in mobile SIM. What tradies need to know before signing."
+        description="Shift4 (formerly Smartpay) reviewed for Australian tradies. Tailored processing quote, $110 including GST monthly minimum, and included mobile SIM. What tradies need to know before signing."
         canonical="/providers/shift4"
         ogType="article"
         jsonLd={jsonLd}
@@ -61,15 +64,15 @@ export default function Shift4Page() {
       <ProviderHero
         providerId="shift4"
         heading="Shift4 for Tradies — Full Review (2026)"
-        subheading="Zero-cost EFTPOS via customer surcharging. No upfront hardware. Built-in mobile connectivity. Here's what tradies need to know before signing."
+        subheading="Tailored EFTPOS processing pricing, a $110 incl. GST monthly merchant service fee minimum, and included 4G multi-network connectivity. Confirm hardware and contract costs in writing."
         bgImage="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=900&h=560&fit=crop&crop=center&q=80"
         bgImageAlt=""
         rating={3.5}
         crumbs={crumbs}
         keyStats={[
-          { label: 'Merchant cost', value: '$0' },
+          { label: 'Processing', value: 'Quote required' },
           { label: 'SIM', value: '✓ Built-in' },
-          { label: 'Contract', value: 'Lock-in' },
+          { label: 'Contract', value: 'Confirm terms' },
         ]}
         signupLabel="Contact Shift4 →"
         signupIntent="contact"
@@ -82,11 +85,12 @@ export default function Shift4Page() {
           { href: '#faq', label: 'FAQ' },
         ]}
         shareTitle="Shift4 for Tradies — Full Review (2026)"
-        shareText="Zero-cost EFTPOS via surcharging — what tradies need to know before signing."
+        shareText="Tailored EFTPOS pricing and a monthly minimum — what tradies need to know before signing."
         shareUrl="https://tradiepayau.directory/providers/shift4"
       />
 
       <StickyProviderBar providerId="shift4" />
+      <p className="container-page pt-4 text-xs text-slate-500">Selected pricing and connectivity checked {pricingVerifiedDisplay}. Broader review date shown above. <a href="https://www.shift4-au.com.au/eftpos-solutions/low-cost-eftpos/" target="_blank" rel="noopener noreferrer" className="text-brand-blue underline">Official pricing and conditions</a>.</p>
       <SectionNav sections={[{id:'how-it-works',label:'How It Works'},{id:'hardware',label:'Hardware'},{id:'vs-zeller',label:'vs Zeller'},{id:'warning',label:'Before You Sign'},{id:'faq',label:'FAQ'}]} cta={<AffiliateButton providerId="shift4" label="section-nav" campaign="provider-nav" intent="contact" className="px-3 py-1.5 bg-brand-blue text-white text-xs font-semibold rounded-xl hover:bg-blue-600 transition-colors">Contact Shift4 →</AffiliateButton>} />
 
       {/* Quick Summary */}
@@ -95,11 +99,11 @@ export default function Shift4Page() {
           <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-3">At a Glance</p>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center mb-4">
             {[
-              { label: 'Merchant rate', value: '$0 (surcharge)' },
-              { label: 'Customer surcharge', value: '~1.5–2%' },
-              { label: 'Hardware', value: 'Rental (contract)' },
+              { label: 'Processing rate', value: 'Quote required' },
+              { label: 'Monthly minimum', value: '$110 incl. GST' },
+              { label: 'Hardware/rental', value: 'Quote required' },
               { label: 'SIM connectivity', value: '✓ Built-in' },
-              { label: 'Contract', value: 'Lock-in' },
+              { label: 'Contract', value: 'Confirm terms' },
             ].map((s, i) => (
               <div key={i} className="bg-white rounded-xl p-3 border border-slate-100">
                 <span className="block text-[11px] text-slate-500 mb-1">{s.label}</span>
@@ -109,10 +113,10 @@ export default function Shift4Page() {
           </div>
           <div className="flex flex-col sm:flex-row gap-2 text-xs">
             <span className="flex-1 bg-green-50 border border-green-200 rounded-xl px-3 py-2 text-green-800">
-              <strong>Best for:</strong> Cash-flow-constrained businesses where customers are comfortable with surcharging
+              <strong>Best for:</strong> Businesses evaluating a tailored EFTPOS quote with included mobile connectivity
             </span>
             <span className="flex-1 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-amber-800">
-              <strong>Skip if:</strong> You want no lock-in contract — Zeller and Square have no contract and purchase hardware outright
+              <strong>Skip if:</strong> You process low volumes — the $110 incl. GST monthly merchant service fee minimum may matter
             </span>
           </div>
         </div>
@@ -122,9 +126,9 @@ export default function Shift4Page() {
       <section className="section container-page">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
           {[
-            { label: 'Merchant rate', value: '$0', highlight: true },
-            { label: 'Customer surcharge', value: 'Quote' },
-            { label: 'Hardware', value: 'Rental' },
+            { label: 'Processing rate', value: 'Quote required', highlight: true },
+            { label: 'Monthly minimum', value: '$110 incl. GST' },
+            { label: 'Hardware/rental', value: 'Quote required' },
             { label: 'Mobile SIM', value: '✓ Built-in', highlight: true },
           ].map((s, i) => (
             <div key={i} className="lg-light rounded-xl p-4 text-center">
@@ -134,8 +138,8 @@ export default function Shift4Page() {
           ))}
         </div>
         <div className="text-sm text-slate-600 space-y-3">
-          <p>Shift4 (formerly Smartpay) operates a "zero-cost EFTPOS" model in Australia. The merchant pays no processing fees — instead, a surcharge is passed to the customer at the point of payment. Hardware is rented rather than purchased, so there is no upfront capital outlay.</p>
-          <p>The primary terminal is the <strong>PAX A920</strong> — an Android-based handheld EFTPOS with a touchscreen, built-in printer, and mobile SIM connectivity. For on-site tradie use, the built-in SIM is the standout practical advantage.</p>
+          <p>Shift4 (formerly Smartpay) advertises Low Cost EFTPOS with a tailored percentage rate. The monthly merchant service fee minimum is $100 + GST ($110 including GST); if processing fees are below it, the shortfall is billed. This is a minimum, not an extra $110 to add again to processing fees already counted toward it.</p>
+          <p>Shift4 advertises <strong>included 4G multi-network SIM connectivity</strong> plus WiFi/broadband. Confirm the exact terminal model and hardware/rental terms in your quote, along with mobile coverage at your job sites.</p>
         </div>
 
         {/* Warning box */}
@@ -144,21 +148,21 @@ export default function Shift4Page() {
           <ul className="space-y-1 text-amber-800 list-disc list-inside">
             <li>The full merchant agreement and minimum contract term</li>
             <li>The early termination fee (ETF) — can be substantial</li>
-            <li>The actual surcharge % your customers will pay</li>
+            <li>The tailored processing rate, card exclusions and monthly minimum shortfall</li>
             <li>What happens to the terminal if you cancel mid-contract</li>
           </ul>
         </div>
       </section>
 
-      {/* How surcharging works */}
+      {/* How current pricing works */}
       <section id="how-it-works" className="section section-alt">
         <div className="container-page">
-          <h2 className="text-2xl font-bold text-brand-dark mb-6">How Zero-Cost EFTPOS Works</h2>
+          <h2 className="text-2xl font-bold text-brand-dark mb-6">How Low Cost EFTPOS Pricing Works</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
             {[
-              { step: '1', title: 'Customer taps to pay', body: 'Your customer pays by card as normal on the PAX A920 terminal.' },
-              { step: '2', title: 'Surcharge is added', body: 'A surcharge (set by the provider, typically 1–2%) is added automatically at the terminal. The customer pays the total including surcharge.' },
-              { step: '3', title: 'You receive the full amount', body: "Shift4 collects the surcharge. You receive 100% of your invoice value — your processing cost is $0." },
+              { step: '1', title: 'Customer taps to pay', body: 'Your customer pays by card on the terminal confirmed in your quote.' },
+              { step: '2', title: 'Your quoted rate applies', body: 'Merchant processing fees use your tailored quote. Amex is excluded from the standard flat rate; confirm separate fees.' },
+              { step: '3', title: 'Monthly minimum is checked', body: 'If monthly merchant service fees are below $100 + GST ($110 including GST), the difference is billed. Hardware/rental costs must also be confirmed.' },
             ].map((s, i) => (
               <div key={i} className="lg-light rounded-2xl p-5">
                 <div className="w-8 h-8 rounded-full bg-brand-blue text-white text-sm font-bold flex items-center justify-center mb-3">{s.step}</div>
@@ -168,37 +172,37 @@ export default function Shift4Page() {
             ))}
           </div>
           <div className="infobox">
-            <p className="font-semibold text-brand-dark mb-1">Is surcharging legal in Australia?</p>
-            <p className="text-slate-600">Yes, but the surcharge must not exceed the actual cost of card acceptance. Excessive surcharging is regulated by ASIC/ACCC. Shift4's surcharge is set by the provider within legal limits — you do not control the surcharge amount.</p>
+            <p className="font-semibold text-brand-dark mb-1">Include the merchant processing cost</p>
+            <p className="text-slate-600">Current ordinary-card comparisons cannot assume customer surcharging reimburses merchant fees. Network no-surcharge rules took effect on 1 October 2026; check the provider and RBA guidance for applicable conditions. This review therefore uses merchant-borne costs and does not rank an unpriced quote as free.</p>
           </div>
         </div>
       </section>
 
       {/* Hardware */}
       <section id="hardware" className="section container-page">
-        <h2 className="text-2xl font-bold text-brand-dark mb-6">PAX A920 Terminal</h2>
+        <h2 className="text-2xl font-bold text-brand-dark mb-6">Terminal and Connectivity</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
             <ComparisonTable
-              headers={['Feature', 'PAX A920']}
+              headers={['Feature', 'Shift4 quote']}
               rows={[
-                { cells: ['Form factor', 'Handheld Android terminal'] },
-                { cells: ['Connectivity', 'Mobile SIM (built-in) + WiFi'] },
-                { cells: ['Receipt printer', '✓ Built-in thermal'] },
-                { cells: ['Touchscreen', '✓ Yes'] },
-                { cells: ['Tap / chip / PIN', '✓ All supported'] },
-                { cells: ['Cost to you', 'Rental — no upfront cost'] },
+                { cells: ['Terminal model', 'Confirm in your quote'] },
+                { cells: ['Connectivity', 'Included 4G multi-network SIM + WiFi/broadband'] },
+                { cells: ['Receipt printer', 'Confirm for the quoted terminal'] },
+                { cells: ['Device features', 'Confirm for the quoted terminal'] },
+                { cells: ['Card acceptance', 'Confirm supported cards; Amex has separate fees'] },
+                { cells: ['Hardware/rental cost', 'Written quote required; current public price not established'] },
               ]}
             />
           </div>
           <div className="space-y-4">
             <div className="lg-light rounded-2xl p-5">
               <h3 className="font-semibold text-brand-dark mb-2 text-sm">For tradies: the built-in SIM is the key feature</h3>
-              <p className="text-sm text-slate-600">The A920's built-in mobile connectivity means you're not dependent on customer WiFi or your phone hotspot. This is the same practical advantage as the Zeller Terminal 1 with SIM plan — useful at building sites, renovations, and commercial jobs.</p>
+              <p className="text-sm text-slate-600">The included 4G multi-network SIM reduces dependence on customer WiFi where mobile coverage is available. The exact carrier set was not published in the checked source, so confirm coverage and test the connection at your payment location.</p>
             </div>
             <div className="lg-light rounded-2xl p-5">
-              <h3 className="font-semibold text-brand-dark mb-2 text-sm">No offline mode</h3>
-              <p className="text-sm text-slate-600">The A920 does not have confirmed offline mode capability. For genuine zero-signal sites, Square Terminal remains the only option.</p>
+              <h3 className="font-semibold text-brand-dark mb-2 text-sm">Offline availability not verified</h3>
+              <p className="text-sm text-slate-600">Offline payment support was not confirmed in the current sources. For zero-signal sites, compare verified offline support and its conditions, such as Square Terminal’s 24-hour upload window and merchant risk.</p>
             </div>
           </div>
         </div>
@@ -209,20 +213,20 @@ export default function Shift4Page() {
         <div className="container-page">
           <h2 className="text-2xl font-bold text-brand-dark mb-6">Shift4 vs Zeller for Tradies</h2>
           <ComparisonTable
-            headers={['Feature', 'Zeller Terminal 1 + SIM', 'Shift4 (A920)']}
+            headers={['Feature', 'Zeller Terminal 1x + SIM', 'Shift4 Low Cost EFTPOS']}
             rows={[
-              { highlight: false, cells: ['Merchant rate', <strong className="text-brand-blue">1.4% flat</strong>, <strong className="text-brand-green">$0 (surcharging)</strong>] },
-              { cells: ['Customer pays', 'Nothing extra', 'Surcharge (~1–2%)'] },
-              { cells: ['Hardware cost', <strong className="text-brand-blue">$99 to own</strong>, 'Rental (no upfront)'] },
+              { highlight: false, cells: ['Merchant rate', <strong className="text-brand-blue">1.4% flat</strong>, <strong className="text-brand-green">Tailored quote required</strong>] },
+              { cells: ['Merchant monthly minimum', 'No base minimum shown', '$110 incl. GST; shortfall billed below minimum'] },
+              { cells: ['Hardware cost', <strong className="text-brand-blue">$99 current offer incl. GST</strong>, 'Hardware/rental quote required'] },
               { cells: ['Mobile SIM', <span className="text-green-700 font-semibold">✓ $15/mo (Optus)</span>, <span className="text-green-700 font-semibold">✓ Built-in</span>] },
               { cells: ['Contract', <strong className="text-brand-blue">No lock-in</strong>, 'Quote — ask before signing'] },
               { cells: ['Fee transparency', <strong className="text-brand-blue">Published flat rate</strong>, 'Requires quote'] },
-              { cells: ['Offline mode', '✗ No', '✗ No'] },
-              { cells: ['Settlement', 'Same day (Zeller account)', 'Not publicly stated'] },
+              { cells: ['Offline mode', 'No', 'Not verified'] },
+              { cells: ['Settlement', 'Nightly to Zeller account', 'Next business day; timing conditions apply'] },
             ]}
           />
           <div className="mt-5 lg-light rounded-2xl p-5 text-sm text-slate-700">
-            <strong>Bottom line:</strong> If your customers are fine with a surcharge and you want zero cash outlay, Shift4 is worth a quote. If you want transparency, no lock-in, and the lowest published rate, Zeller is the better choice for most tradies.
+            <strong>Compare complete costs:</strong> Request Shift4’s processing and hardware quote and account for its monthly minimum. Zeller’s standalone rate and current hardware offer are published, with an optional $15/month SIM. Neither comparison assumes customer surcharging covers merchant fees.
           </div>
         </div>
       </section>

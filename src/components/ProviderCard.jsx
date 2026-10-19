@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Check, X, Wifi, Clock } from 'lucide-react'
 import { trackProviderClick } from '../utils/analytics'
+import { getComparisonCells } from '../utils/providerComparison'
 
 const badgeClasses = {
   'badge-gold':   'bg-amber-100 text-amber-800',
@@ -14,21 +15,22 @@ const badgeClasses = {
 }
 
 // highlight = true marks the cell as this provider's primary decision signal
-function StatCell({ label, value, positive, highlight = false }) {
+function StatCell({ label, value, note, positive, highlight = false }) {
   return (
     <div className={`lg-light rounded-xl p-3 ${highlight ? 'ring-1 ring-brand-blue/25' : ''}`}>
       <span className={`block text-xs mb-0.5 ${highlight ? 'text-slate-500' : 'text-slate-400'}`}>{label}</span>
       <span className={`font-bold leading-none ${highlight ? 'text-base' : 'text-sm'} ${positive === true ? 'text-brand-blue' : positive === false ? 'text-slate-400' : 'text-brand-dark'}`}>
         {value}
       </span>
+      {note && <span className="block text-xs text-slate-500 mt-1 leading-snug">{note}</span>}
     </div>
   )
 }
 
 // Primary decision signal per provider — drives stat cell emphasis
 const HIGHLIGHT_STAT = {
-  zeller: 'rate',    // 1.4% — lowest published rate
-  square: 'offline', // offline mode — only provider with it
+  zeller: 'rate',
+  square: 'offline',
 }
 
 function StarRating({ rating }) {
@@ -56,12 +58,13 @@ export default function ProviderCard({ provider, featured = false, index = 0, so
   const [imgFailed, setImgFailed] = useState(false)
   const {
     id, name, badge, badge_class, logo_text, logo_colour, tagline,
-    fees, settlement, sim_plan, offline_mode, pros, cons,
+    settlement, sim_plan, offline_mode, pros, cons,
     product_image, product_image_alt, product_image_bg,
-    apple_pay, google_pay, rating,
+    rating,
   } = provider
   const badgeCls = badgeClasses[badge_class] || badgeClasses['badge-muted']
   const highlightKey = HIGHLIGHT_STAT[id] ?? null
+  const cells = getComparisonCells(provider)
 
   return (
     <motion.article
@@ -93,7 +96,7 @@ export default function ProviderCard({ provider, featured = false, index = 0, so
         )}
         {featured && (
           <div className="absolute top-3 right-3 bg-brand-blue text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-lg">
-            #1 Pick
+            Featured option
           </div>
         )}
       </div>
@@ -122,23 +125,24 @@ export default function ProviderCard({ provider, featured = false, index = 0, so
         <div className="grid grid-cols-2 gap-2">
           <StatCell
             label="In-person rate"
-            value={fees.in_person_percent ? `${fees.in_person_percent}%` : 'Contact for rate'}
-            positive={fees.in_person_percent ? true : null}
+            value={cells.rate.label}
+            note={cells.monthly.label}
+            positive={cells.rate.type === 'quote' ? null : true}
             highlight={highlightKey === 'rate'}
           />
           <StatCell
             label="Settlement"
-            value={settlement.same_day_available ? 'Same day' : settlement.standard_days != null ? `${settlement.standard_days}d` : 'Contact'}
+            value={cells.settlement.label}
           />
           <StatCell
             label="SIM plan"
-            value={sim_plan.available ? (sim_plan.cost_monthly_aud != null ? `$${sim_plan.cost_monthly_aud}/mo` : 'Included') : 'No'}
-            positive={sim_plan.available}
+            value={cells.sim.label}
+            positive={cells.sim.type === 'quote' ? null : sim_plan?.available === true}
           />
           <StatCell
             label="Offline"
-            value={offline_mode.available ? 'Yes' : 'No'}
-            positive={offline_mode.available || null}
+            value={cells.offline.label}
+            positive={offline_mode?.available === true ? true : null}
             highlight={highlightKey === 'offline'}
           />
         </div>
@@ -161,22 +165,22 @@ export default function ProviderCard({ provider, featured = false, index = 0, so
 
         {/* Connectivity + settlement — only the two differentiating signals */}
         <div className="flex flex-wrap gap-1.5">
-          {sim_plan.available ? (
+          {sim_plan?.available === true ? (
             <span className="inline-flex items-center gap-1 bg-blue-50 text-brand-blue text-xs font-medium px-2 py-0.5 rounded-full">
               <Wifi size={10} />  SIM connectivity
             </span>
-          ) : offline_mode.available ? (
+          ) : offline_mode?.available === true ? (
             <span className="inline-flex items-center gap-1 bg-blue-50 text-brand-blue text-xs font-medium px-2 py-0.5 rounded-full">
-              <Wifi size={10} />  Works offline
+              <Wifi size={10} />  Offline (conditions apply)
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-400 text-xs px-2 py-0.5 rounded-full">
-              <Wifi size={10} />  WiFi only
+              <Wifi size={10} />  {sim_plan?.available === false && offline_mode?.available === false ? 'Connection required' : 'Connectivity not published'}
             </span>
           )}
-          {settlement.same_day_available && (
+          {settlement?.same_day_available === true && (
             <span className="inline-flex items-center gap-1 bg-green-50 text-brand-green text-xs font-medium px-2 py-0.5 rounded-full">
-              <Clock size={10} />  Same-day pay
+              <Clock size={10} />  Same-day pay (conditions apply)
             </span>
           )}
         </div>
@@ -196,7 +200,7 @@ export default function ProviderCard({ provider, featured = false, index = 0, so
                 : 'bg-slate-50 border border-slate-200 text-brand-dark hover:border-brand-blue hover:text-brand-blue hover:bg-blue-50/40'
             }`}
           >
-            {featured ? `Why ${name} is #1 →` : `Full ${name} review →`}
+            {`Full ${name} review →`}
           </Link>
         </motion.div>
       </div>

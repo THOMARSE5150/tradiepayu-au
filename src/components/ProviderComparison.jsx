@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import providers from '../data/providers.json'
 import { trackCompareCta } from '../utils/analytics'
+import { getComparisonCells } from '../utils/providerComparison'
 
 const BRAND = {
   zeller: '#006aff',
@@ -12,7 +13,7 @@ const BRAND = {
 }
 
 const FEATURES = [
-  { key: 'rate',       label: 'Rate',       mobileLabel: 'Rate' },
+  { key: 'rate',       label: 'In-person rate', mobileLabel: 'In-person' },
   { key: 'hardware',   label: 'Hardware',   mobileLabel: 'Hardware' },
   { key: 'sim',        label: 'SIM',        mobileLabel: 'SIM' },
   { key: 'offline',    label: 'Offline',    mobileLabel: 'Offline' },
@@ -20,37 +21,11 @@ const FEATURES = [
   { key: 'monthly',    label: 'Monthly fee',mobileLabel: 'Monthly' },
 ]
 
-// Winner per feature (shown as "best" badge on that provider's cell)
-const WINNER = { rate: 'zeller', hardware: 'zeller', sim: 'zeller', offline: 'square', settlement: 'zeller', monthly: 'zeller' }
-
 // Concise use-case positioning label per provider
 const USE_CASE = {
-  zeller: 'Best Overall',
-  square: 'Best Offline',
-  stripe: 'Best Integrations',
-}
-
-function getCell(p) {
-  const rate = p.fees.in_person_percent
-  const hw   = p.hardware[0]?.price_aud
-  return {
-    rate:       rate  ? { type: rate <= 1.4 ? 'best' : 'good', label: `${rate}%`, mobile: `${rate}%` }
-                      : { type: 'quote', label: 'Quote', mobile: 'Quote' },
-    hardware:   hw    ? { type: hw <= 99 ? 'best' : 'good', label: `$${hw}`, mobile: `$${hw}` }
-                      : { type: 'good', label: 'Rental', mobile: 'Rental' },
-    sim:        p.sim_plan.available
-                      ? { type: 'best', label: `✓ ${p.sim_plan.network} $${p.sim_plan.cost_monthly_aud}/mo`, mobile: `✓ $${p.sim_plan.cost_monthly_aud}/mo` }
-                      : { type: 'no',   label: '✗ None', mobile: '✗ None' },
-    offline:    p.offline_mode.available
-                      ? { type: 'best', label: '✓ Available', mobile: '✓ Yes' }
-                      : { type: 'no',   label: '✗ Requires signal', mobile: '✗ No' },
-    settlement: p.settlement?.same_day_available
-                      ? { type: 'best', label: '✓ Same day', mobile: '✓ Same day' }
-                      : { type: 'good', label: `${p.settlement?.standard_days ?? 1}–2 days`, mobile: `${p.settlement?.standard_days ?? 1}–2 days` },
-    monthly:    p.fees.monthly_fee === 0
-                      ? { type: 'best', label: '✓ $0', mobile: '✓ $0' }
-                      : { type: 'good', label: `$${p.fees.monthly_fee}/mo`, mobile: `$${p.fees.monthly_fee}/mo` },
-  }
+  zeller: 'Prior editorial pick',
+  square: 'Offline support',
+  stripe: 'Integrations',
 }
 
 function Pill({ type, children }) {
@@ -80,7 +55,7 @@ export default function ProviderComparison() {
             {providers.map((p, pi) => {
               const brand = BRAND[p.id] ?? '#1a1a2e'
               const isTop = p.id === 'zeller'
-              const c = getCell(p)
+              const c = getComparisonCells(p)
               return (
                 <motion.div
                   key={p.id}
@@ -96,7 +71,7 @@ export default function ProviderComparison() {
                 >
                   {isTop && (
                     <div className="bg-brand-blue text-white text-[10px] font-bold tracking-widest uppercase text-center py-1.5">
-                      ★ Top pick
+                      Prior editorial pick
                     </div>
                   )}
                   <div className="bg-white p-3.5">
@@ -122,11 +97,10 @@ export default function ProviderComparison() {
                     <div className="space-y-2">
                       {FEATURES.map(feat => {
                         const fc = c[feat.key]
-                        const isWinner = p.id === WINNER[feat.key]
                         return (
                           <div key={feat.key} className="flex items-center justify-between gap-1.5">
                             <span className="text-[10px] text-slate-500 font-medium flex-shrink-0">{feat.mobileLabel}</span>
-                            <Pill type={isWinner ? 'best' : fc.type}>{fc.mobile}</Pill>
+                            <Pill type={fc.type}>{fc.mobile}</Pill>
                           </div>
                         )
                       })}
@@ -167,7 +141,7 @@ export default function ProviderComparison() {
                   <th key={p.id} className="pb-0 px-1.5 align-bottom" style={{ width: '18%' }}>
                     {isTop && (
                       <div className="bg-brand-blue text-white text-[10px] font-bold tracking-widest uppercase text-center py-1 rounded-t-xl mx-0.5">
-                        ★ Top pick
+                        Prior editorial pick
                       </div>
                     )}
                     <Link
@@ -210,10 +184,9 @@ export default function ProviderComparison() {
                   {feat.label}
                 </td>
                 {providers.map(p => {
-                  const c = getCell(p)
+                  const c = getComparisonCells(p)
                   const fc = c[feat.key]
                   const isTop = p.id === 'zeller'
-                  const isWinner = p.id === WINNER[feat.key]
                   return (
                     <td
                       key={p.id}
@@ -221,7 +194,7 @@ export default function ProviderComparison() {
                         isTop ? 'bg-blue-50/60 border-x border-brand-blue/20' : ''
                       }`}
                     >
-                      <Pill type={isWinner ? 'best' : fc.type}>{fc.label}</Pill>
+                      <Pill type={fc.type}>{fc.label}</Pill>
                     </td>
                   )
                 })}

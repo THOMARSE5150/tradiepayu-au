@@ -1,8 +1,9 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import AffiliateButton from './AffiliateButton'
 import providers from '../data/providers.json'
+import { getComparisonCells } from '../utils/providerComparison'
 
 const BRAND = {
   zeller: '#006aff',
@@ -13,11 +14,15 @@ const BRAND = {
 }
 
 function stat(p) {
-  const rate = p.fees.in_person_percent
+  const cells = getComparisonCells(p)
   return {
-    rate: rate ? `${rate}%` : 'Quote',
-    sim:  p.sim_plan.available ? `✓ SIM` : '✗ SIM',
-    settle: p.settlement?.same_day_available ? 'Same day' : `${p.settlement?.standard_days ?? 1}–2d`,
+    rate: cells.rate.label,
+    sim: p.sim_plan?.available === true ? 'Mobile backup available' : cells.sim.label,
+    settle: p.settlement?.same_day_available === true
+      ? 'Same day (conditions apply)'
+      : Number.isFinite(p.settlement?.standard_days)
+        ? `${p.settlement.standard_days} business day(s)`
+        : 'Payout schedule varies',
   }
 }
 
@@ -83,7 +88,7 @@ export default function StickyProviderBar({ providerId, heroRef }) {
             {/* Current provider stats */}
             <div className="flex items-center gap-2 flex-1">
               <Chip accent>{cs.rate}</Chip>
-              <Chip accent>{cs.settle}</Chip>
+              <Chip accent className="hidden lg:inline-flex">{cs.settle}</Chip>
               <Chip accent className="hidden sm:inline-flex">{cs.sim}</Chip>
             </div>
 

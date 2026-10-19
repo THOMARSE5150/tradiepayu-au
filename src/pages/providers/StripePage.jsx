@@ -21,19 +21,19 @@ const crumbs = [
 
 const setupSteps = [
   { title: 'Create a Stripe account', body: 'Sign up at stripe.com/au. ABN required. Approval is typically same-day. Stripe\'s verification is stricter than Zeller — have your ID ready.' },
-  { title: 'Order Stripe BBPOS WisePad 3', body: 'Purchase the Stripe BBPOS WisePad 3 ($89) from the Stripe dashboard. The WisePad 3 requires a device to operate — it connects via Bluetooth to your phone.' },
+  { title: 'Order Stripe BBPOS WisePad 3', body: 'Purchase the Stripe BBPOS WisePad 3 ($89 excluding GST; $97.90 including GST) from the Stripe dashboard. It connects by Bluetooth to a compatible phone/tablet running a supported POS app or integration; app, device and data costs are separate.' },
   { title: 'Set up Stripe Invoicing', body: 'Enable Stripe Invoicing in the dashboard. Configure invoice templates with your ABN, payment terms, and automatic reminder schedules.' },
   { title: 'Configure payment links', body: 'Create payment link templates for deposits and remote billing. Stripe payment links work on any device and can be embedded in your website or sent via SMS.' },
   { title: 'Integrate with your website (optional)', body: 'If you have a booking site, use Stripe\'s plugin (WordPress, Squarespace) or API to accept payments directly. This is Stripe\'s key advantage over other providers.' },
 ]
 const faqs = [
-  { q: 'Is Stripe good for tradies?', a: 'Stripe is best for tradies who need website integration, online booking deposits, or automated recurring billing. For simple on-site tap-and-go, Zeller\'s 1.4% rate beats Stripe\'s 1.7% + $0.10. Use Stripe when you need its API, recurring billing, or 24/7 support.' },
-  { q: 'What is Stripe\'s in-person rate in Australia?', a: '1.7% + $0.10 per transaction for the Stripe Reader. Tap to Pay on your phone adds $0.15 per authorisation on top — making phone-only Stripe more expensive at volume.' },
-  { q: 'Does Stripe have same-day settlement?', a: 'No — Stripe\'s standard payout in Australia is 2 business days. Faster payout options exist but typically require Stripe\'s higher-tier accounts.' },
+  { q: 'Is Stripe good for tradies?', a: 'Stripe is best for tradies who need website integration, online booking deposits, or automated recurring billing. For simple on-site tap-and-go, Zeller\'s 1.4% rate beats Stripe\'s 1.65% + $0.10. Use Stripe when you need its API, recurring billing, or 24/7 support.' },
+  { q: 'What is Stripe\'s in-person rate in Australia?', a: '1.65% + $0.10 per successful domestic-card charge through Stripe Terminal. Tap to Pay on your phone adds $0.15 per authorisation on top — making phone-only Stripe more expensive at volume.' },
+  { q: 'Does Stripe have same-day settlement?', a: 'Payout timing varies by account and payout schedule. Check your Stripe Dashboard and account conditions before relying on a settlement date.' },
   { q: 'When should I use Stripe instead of Zeller?', a: 'Use Stripe when: (1) you have a website or booking system that needs payment API integration, (2) you have regular weekly/fortnightly clients and want fully automated recurring billing, or (3) you process international cards regularly.' },
-  { q: 'Does Stripe have a monthly fee?', a: 'No — Stripe charges no monthly fee on standard accounts. You pay only when you process a payment: 1.7% + $0.10 for domestic cards in person, or 1.7% + $0.30 for online/invoice payments. International cards attract a 1.5% additional fee.' },
+  { q: 'Does Stripe have a monthly fee?', a: 'Standard Payments has no monthly base fee; optional services and integration costs may apply. Standard processing is 1.65% + $0.10 for domestic cards in person, or 1.65% + $0.30 for domestic online card payments. Invoicing and Billing services may charge separately. Current standard international cards are 3.5% + $0.10 for Terminal or 3.5% + $0.30 online. Currency conversion and optional services can add fees.' },
   { q: 'Can Stripe send automatic invoice reminders?', a: 'Yes — Stripe Invoicing supports automatic payment reminders on unpaid invoices. You can configure reminder sequences (e.g., 3 days before due, on due date, 7 days overdue). This is a significant advantage over Zeller for tradies with 14–30 day commercial invoicing terms.' },
-  { q: 'Does Stripe work for taking deposits before a job starts?', a: 'Yes — Stripe payment links are the simplest way to collect a deposit. Send a link via SMS or email at booking confirmation. The customer pays online before you arrive. Funds clear in 2 business days. For same-day-cleared deposits, Zeller payment links settle faster.' },
+  { q: 'Does Stripe work for taking deposits before a job starts?', a: 'Yes — Stripe payment links are the simplest way to collect a deposit. Send a link via SMS or email at booking confirmation. The customer pays online before you arrive. Payout timing depends on your account and schedule. Payment Links are an online/card-not-present product, separate from in-person Terminal pricing.' },
   { q: 'Can I use Stripe with my existing website or booking software?', a: 'Yes — Stripe has one of the most comprehensive API and plugin libraries available from any payment provider in Australia. If your website is on Squarespace, WordPress, or a custom build, Stripe likely has a direct integration. This is its core advantage over Zeller and Square for tradies with an online presence.' },
 ]
 
@@ -41,6 +41,9 @@ const SITE = 'https://tradiepayau.directory'
 const _p = providers.find(p => p.id === 'stripe')
 const lastVerified = _p?.lastVerified ?? '2026-04-05'
 const lastVerifiedDisplay = new Date(lastVerified).toLocaleString('en-AU', { month: 'long', year: 'numeric' })
+const pricingVerifiedDisplay = _p?.pricingLastVerified
+  ? new Date(_p.pricingLastVerified).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  : 'Not verified'
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'Review', inLanguage: 'en-AU', name: 'Stripe for Australian Tradies — Full Review (2026)', description: 'Best for website integration, online deposits, and automated recurring billing. Not the cheapest on-site, but the most powerful for digital-first Australian tradie operations.', url: `${SITE}/providers/stripe`, datePublished: '2026-01-15', dateModified: lastVerified, reviewRating: { '@type': 'Rating', ratingValue: '4.2', bestRating: '5', worstRating: '1' }, itemReviewed: { '@type': 'FinancialService', name: 'Stripe', url: 'https://stripe.com/au', description: 'Global payments infrastructure provider offering API-first payment processing, EFTPOS readers, and automated invoicing in Australia.', aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.2', reviewCount: '3', bestRating: '5', worstRating: '1' } }, author: { '@type': 'Organization', name: 'TradiePay AU Editorial Team', url: `${SITE}/about` }, publisher: { '@type': 'Organization', name: 'TradiePay AU', url: SITE } },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: 'All Providers', item: `${SITE}/providers` }, { '@type': 'ListItem', position: 3, name: 'Stripe Review', item: `${SITE}/providers/stripe` }] },
@@ -68,9 +71,9 @@ export default function StripePage() {
         rating={4.2}
         crumbs={crumbs}
         keyStats={[
-          { label: 'Rate', value: '1.7%+$0.10' },
-          { label: 'Hardware', value: '$89' },
-          { label: 'Settlement', value: '2 days' },
+          { label: 'Rate', value: '1.65%+$0.10' },
+          { label: 'Hardware', value: '$97.90 incl. GST' },
+          { label: 'Payout timing', value: 'Account dependent' },
         ]}
         signupLabel="Get Stripe →"
         signupIntent="signup"
@@ -89,6 +92,7 @@ export default function StripePage() {
       />
 
       <StickyProviderBar providerId="stripe" />
+      <p className="container-page pt-4 text-xs text-slate-500">Selected pricing and connectivity checked {pricingVerifiedDisplay}. Broader review date shown above. <a href="https://stripe.com/au/pricing" target="_blank" rel="noopener noreferrer" className="text-brand-blue underline">Official pricing and conditions</a>.</p>
       <SectionNav sections={[{id:'fees',label:'Fees'},{id:'when-to-use',label:'When to Use'},{id:'recurring',label:'Recurring'},{id:'faq',label:'FAQ'}]} cta={<AffiliateButton providerId="stripe" label="section-nav" campaign="provider-nav" intent="signup" className="px-3 py-1.5 bg-brand-blue text-white text-xs font-semibold rounded-xl hover:bg-blue-600 transition-colors">Get Stripe →</AffiliateButton>} />
 
       {/* Quick Summary */}
@@ -97,11 +101,11 @@ export default function StripePage() {
           <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-3">At a Glance</p>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center mb-4">
             {[
-              { label: 'In-person rate', value: '1.7% + $0.10' },
-              { label: 'Hardware', value: '$89 (WisePad 3)' },
-              { label: 'Monthly fee', value: '$0' },
+              { label: 'In-person rate', value: '1.65% + $0.10' },
+              { label: 'Hardware', value: '$97.90 incl. GST (WisePad 3)' },
+              { label: 'Payments base fee', value: '$0/month' },
               { label: 'SIM connectivity', value: '✗ No' },
-              { label: 'Settlement', value: '2 days' },
+              { label: 'Payout timing', value: 'Account dependent' },
             ].map((s, i) => (
               <div key={i} className="bg-white rounded-xl p-3 border border-slate-100">
                 <span className="block text-[11px] text-slate-500 mb-1">{s.label}</span>
@@ -123,9 +127,9 @@ export default function StripePage() {
       <section className="section container-page">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
           {[
-            { label: 'In-person rate', value: '1.7% + $0.10' },
-            { label: 'Tap to Pay surcharge', value: '$0.15/auth' },
-            { label: 'Settlement', value: '2 days' },
+            { label: 'In-person rate', value: '1.65% + $0.10' },
+            { label: 'Tap to Pay add-on', value: '$0.15/auth' },
+            { label: 'Payout timing', value: 'Account dependent' },
             { label: 'Recurring billing', value: '✓ Automated', highlight: true },
           ].map((s, i) => (
             <motion.div
@@ -157,16 +161,16 @@ export default function StripePage() {
           <ComparisonTable
             headers={['Payment type', 'Rate', 'Fixed fee', 'Notes']}
             rows={[
-              { cells: ['In-person (Reader)', '1.7%', '+$0.10', 'BBPOS WisePad 3 ($89 ex GST)'] },
-              { cells: ['Tap to Pay (phone)', '1.7%', '+$0.10 + $0.15/auth', '$0.15 surcharge per authorisation'] },
-              { cells: ['Online / payment link', '1.7%', '+$0.30', 'Standard Stripe online rate'] },
-              { cells: ['Recurring (Stripe Billing)', '1.7%', '+$0.30', 'Automated — no manual send'] },
-              { cells: ['International cards', '3.5%', '+$0.30', 'For non-AU cards'] },
-              { cells: ['Monthly fee', '$0', '—', 'No monthly account fee'] },
+              { cells: ['Domestic in-person (Terminal)', '1.65%', '+$0.10', 'WisePad 3 $89 ex GST / $97.90 incl. GST; compatible POS app/device required'] },
+              { cells: ['Domestic Tap to Pay (phone)', '1.65%', '+$0.10 + $0.15/auth', 'Additional provider fee per authorisation; compatible app/device required'] },
+              { cells: ['Domestic online / Payment Links', '1.65%', '+$0.30', 'Online card fees include GST; optional services cost extra'] },
+              { cells: ['Recurring (Stripe Billing)', 'Separate Billing fee', 'Plus online processing', 'Optional Billing fees apply in addition to payment processing'] },
+              { cells: ['International Terminal / online', '3.5%', '+$0.10 / +$0.30', 'Current rates; currency conversion can add fees'] },
+              { cells: ['Payments base fee', '$0/month', '—', 'App, integration, Billing and Invoicing costs may apply'] },
             ]}
           />
           <div className="mt-4 breakeven-box">
-            <strong>Tap to Pay note:</strong> At $0.15/auth, Stripe Tap to Pay adds up. Breakeven vs the reader ($89): approximately 593 transactions. If you do more than ~50 transactions/month, the reader pays for itself within 12 months.
+            <strong>Hardware and tax:</strong> WisePad 3 is $89 excluding GST ($97.90 including GST). Its paired phone/tablet provides connectivity; it has no direct SIM. Offline support depends on the POS integration and provider conditions. The checked Terminal processing section does not explicitly state its GST basis; confirm this alongside app and integration costs.
           </div>
         </div>
       </section>
@@ -186,7 +190,7 @@ export default function StripePage() {
             { title: 'You have a website with online booking', body: 'Stripe\'s API is widely adopted across the industry. If your booking platform (ServiceM8, Tradify, or a custom site) needs payment integration, Stripe is a common standard.' },
             { title: 'You want fully automated recurring billing', body: 'Stripe Billing lets you charge a client\'s card automatically on a schedule — weekly, fortnightly, monthly. Client enters card once; you never manually send a payment link again.' },
             { title: 'You process international clients', body: 'Stripe handles multi-currency and international cards better than Zeller or Square. If you have overseas-based property owners as clients, Stripe handles it cleanly.' },
-            { title: 'You need extended support hours', body: 'Stripe offers 24/7 chat and email support; phone support is available on higher-tier plans. Zeller is business hours only. For time-sensitive payment operations, Stripe\'s support coverage is a genuine advantage.' },
+            { title: 'You need extended support hours', body: 'Stripe offers 24/7 chat and email support; phone support is also advertised on its Australian pricing page. Confirm the support available to your account. For time-sensitive payment operations, Stripe\'s support coverage is a genuine advantage.' },
           ].map((item, i) => (
             <motion.div
               key={i}
@@ -215,7 +219,7 @@ export default function StripePage() {
           >
             Automated Recurring Billing for Tradies
           </motion.h2>
-          <p className="text-slate-600 text-sm mb-6">For cleaners, landscapers, and maintenance contractors with regular clients — Stripe Billing removes the manual send-and-wait step entirely.</p>
+          <p className="text-slate-600 text-sm mb-6">For cleaners, landscapers, and maintenance contractors with regular clients, Stripe Billing can automate recurring payments. Billing charges apply separately from standard card-processing fees.</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
               { step: '1', title: 'Set up a subscription', body: 'Create a recurring payment in Stripe Dashboard — set the amount, frequency, and start date.' },
@@ -246,7 +250,7 @@ export default function StripePage() {
           <div className="bg-brand-dark rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-5">
             <div className="flex-1">
               <h2 className="text-xl font-bold text-white mb-1">Ready to get started with Stripe?</h2>
-              <p className="text-slate-400 text-sm">Create an account in minutes — no monthly fees.</p>
+              <p className="text-slate-400 text-sm">Standard Payments has no monthly base fee; optional services and integration costs apply separately.</p>
             </div>
             <AffiliateButton providerId="stripe" label="page-cta" intent="signup" className="btn-primary flex-shrink-0">
               Create Stripe account →

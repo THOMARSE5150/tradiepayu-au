@@ -35,14 +35,14 @@ const QUESTIONS = [
 function recommend(answers) {
   const { wifi, signal, volume } = answers
 
-  // Total dead zone → Square offline mode is essential
+  // Total dead zones → shortlist an eligible offline setup
   if (signal === 'yes') {
     return {
       id: 'square',
       name: 'Square Terminal',
-      tag: 'Best for dead zones',
+      tag: 'Offline option',
       tagColour: 'bg-slate-700',
-      reason: 'Your sites have true zero-signal areas — Square Terminal is the only mainstream option with offline payment mode. Cards are stored locally and processed when you reconnect.',
+      reason: 'Square Terminal is one option to compare for zero-signal sites. Offline payments depend on eligible cards, software and reconnection rules, and may later decline. Confirm the conditions before relying on it.',
       href: '/providers/square',
       secondary: { label: 'Also consider Zeller + SIM for non-dead-zone jobs', href: '/compare/zeller-vs-square' },
     }
@@ -53,47 +53,47 @@ function recommend(answers) {
     if (volume === 'high') {
       return {
         id: 'zeller',
-        name: 'Zeller Terminal 1 + SIM',
-        tag: 'Best overall',
+        name: 'Zeller Terminal 1x + SIM',
+        tag: 'SIM option',
         tagColour: 'bg-brand-blue',
-        reason: "High volume + connectivity issues: Zeller\u2019s 1.4% rate saves significantly at your scale, and the Optus SIM plan handles variable WiFi without relying on customer internet.",
+        reason: 'Zeller Terminal 1x with an optional Optus SIM is one setup to compare where WiFi is unreliable; mobile coverage is still required. At higher volumes, compare its full estimated cost with Tyro standard pricing and any custom quote, including terminal rental.',
         href: '/providers/zeller',
-        secondary: { label: 'High volume? Request a Tyro quote too', href: '/providers/tyro' },
+        secondary: { label: 'Compare Tyro standard pricing and custom quotes', href: '/providers/tyro' },
       }
     }
     return {
       id: 'zeller',
-      name: 'Zeller Terminal 1 + SIM',
-      tag: 'Best overall',
+      name: 'Zeller Terminal 1x + SIM',
+      tag: 'SIM option',
       tagColour: 'bg-brand-blue',
-      reason: "The SIM plan ($15/mo) eliminates WiFi dependency on job sites \u2014 no need for the customer\u2019s password or a hotspot. Lowest rate (1.4%) and same-day settlement.",
+      reason: 'An optional Optus SIM lets Zeller Terminal 1x connect without customer WiFi where mobile coverage is available. Include the separate SIM cost in your comparison. Same-day settlement requires a Zeller Transaction Account.',
       href: '/providers/zeller',
       secondary: { label: 'Compare Zeller vs Square', href: '/compare/zeller-vs-square' },
     }
   }
 
-  // Good WiFi, high volume → Zeller still wins on rate, but Tyro worth quoting
+  // Reliable WiFi, high volume → compare total costs and custom quotes
   if (volume === 'high') {
     return {
       id: 'zeller',
-      name: 'Zeller Terminal 1',
-      tag: 'Best for your volume',
+      name: 'Zeller Terminal 1x',
+      tag: 'High-volume shortlist',
       tagColour: 'bg-brand-blue',
-      reason: "At high volume, Zeller\u2019s 1.4% rate is the cheapest published option. You also have the option to contact Tyro for a negotiated in-person rate that may come in lower.",
+      reason: 'With reliable WiFi, Zeller Terminal 1x without a SIM is one setup to compare. Check its full estimated cost against Tyro standard pricing and any custom quote, including rental. Transaction size and volume can change which option costs less.',
       href: '/providers/zeller',
-      secondary: { label: 'High volume? Request a Tyro quote', href: '/providers/tyro' },
+      secondary: { label: 'Compare Tyro standard pricing and custom quotes', href: '/providers/tyro' },
     }
   }
 
   // Good WiFi, normal volume → Zeller standard (no need for SIM)
   return {
     id: 'zeller',
-    name: 'Zeller Terminal 1',
-    tag: 'Best overall',
+    name: 'Zeller Terminal 1x',
+    tag: 'WiFi option',
     tagColour: 'bg-brand-blue',
-      reason: "You have reliable WiFi and a normal volume — Zeller's 1.4% in-person rate, $99 hardware, and same-day settlement make it the most cost-effective pick.",
+    reason: 'Zeller Terminal 1x without a SIM is one setup to compare when site WiFi is reliable. Use your card volume and transaction size to compare current processing, hardware and rental costs in the calculator. Same-day settlement requires a Zeller Transaction Account.',
     href: '/providers/zeller',
-    secondary: { label: 'Run the cost calculator for your exact numbers', href: '/calculator' },
+    secondary: { label: 'Compare estimates with the cost calculator', href: '/calculator' },
   }
 }
 
@@ -103,7 +103,6 @@ export default function ProviderFinder() {
   const [result, setResult] = useState(null)
 
   const currentQ = QUESTIONS[step]
-  const answered = answers[currentQ?.id]
 
   function select(value) {
     const next = { ...answers, [currentQ.id]: value }
@@ -203,7 +202,7 @@ export default function ProviderFinder() {
                   to={`/calculator?monthly=${{ low: 3000, mid: 10000, high: 25000 }[answers.volume] || 5000}`}
                   className="inline-flex items-center justify-center gap-2 border border-white/20 hover:bg-white/10 text-white/70 hover:text-white font-medium rounded-xl px-5 py-2.5 text-sm transition-colors"
                 >
-                  Calculate your exact cost →
+                  Compare estimated costs →
                 </Link>
               </div>
             </motion.div>

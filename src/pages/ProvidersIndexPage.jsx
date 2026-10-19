@@ -4,31 +4,41 @@ import ProviderCard from '../components/ProviderCard'
 import Breadcrumb from '../components/Breadcrumb'
 import Meta from '../components/Meta'
 import FaqSection from '../components/FaqSection'
+import { getComparisonCells } from '../utils/providerComparison'
 
 import siteMeta from '../data/site-meta.json'
 
 const SITE = 'https://tradiepayau.directory'
 
+const sharedPricingDate = providers[0]?.pricingLastVerified
+const pricingChecked = sharedPricingDate && providers.every(provider => provider.pricingLastVerified === sharedPricingDate)
+  ? new Date(`${sharedPricingDate}T00:00:00Z`).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  : null
+
+const rateSummary = providers.map(provider => `${provider.name}: ${getComparisonCells(provider).rate.label}`).join('; ')
+const recurringSummary = providers.map(provider => `${provider.name}: ${getComparisonCells(provider).monthly.label}`).join('; ')
+const contractSummary = providers.map(provider => `${provider.name}: ${provider.contract || 'terms not published'}`).join('; ')
+
 const faqs = [
   {
     q: 'What is the best EFTPOS provider for Australian tradies?',
-    a: 'Zeller Terminal 1 with the SIM plan is the top pick for most tradies in 2026. At 1.4% in-person rate, same-day settlement, and an optional Optus SIM for job-site connectivity, it outperforms Square (1.6%), Stripe (1.7% + $0.10), Tyro (quote-based), and Shift4 (contract-based) on total monthly cost for most tradie volumes.',
+    a: 'Choose around your transaction count, selected terminal, rental and connectivity needs. Existing editorial scores do not establish the cheapest plan. Use the calculator to compare complete published domestic in-person costs; a quote-only plan needs written pricing before it can be ranked.',
   },
   {
     q: 'How do I compare EFTPOS providers for my trade?',
-    a: 'The key factors for tradies are: in-person rate (lower is better), connectivity (SIM vs WiFi), offline capability (for dead-zone sites), settlement speed (same-day vs next-day), and hardware cost. Zeller leads on rate, SIM, and settlement. Square leads on offline mode. Stripe leads on invoicing and online payments.',
+    a: 'Compare the percentage and fixed transaction fee, terminal purchase or rental, monthly minimums, optional SIM/data, and app or software costs. Check coverage, device-dependent offline conditions and payout-account requirements. Payment Links and invoicing are separate online channels; their pricing must not be used as terminal pricing.',
   },
   {
     q: 'Do any EFTPOS providers have no monthly fee?',
-    a: 'Yes — Zeller, Square, and Stripe all charge no monthly account fee on standard plans. You pay only when you take a payment. Tyro and Shift4 charge a monthly terminal rental fee. For sole traders and small operators with variable income, a no-monthly-fee provider is the better starting point.',
+    a: `The selected plans show these recurring costs: ${recurringSummary}. A $0 base fee does not make the terminal or processing free. Tyro Pro Lite rental is included in its monthly figure; Shift4's merchant-service minimum is a floor rather than an extra charge on top of processing. Optional SIM, data, software and other services can add costs.`,
   },
   {
     q: 'Which EFTPOS provider has the lowest fees in Australia?',
-    a: 'Zeller has the lowest published flat in-person rate at 1.4%. Square is 1.6%. Stripe is 1.7% + $0.10 per transaction. Tyro requires a custom quote — their rates can be competitive at high volume. Shift4 passes the fee to the customer (0% merchant cost) via surcharging.',
+    a: `Published domestic in-person processing for the selected products: ${rateSummary}. Percentages alone do not determine the cheapest total: fixed fees, transaction count, rental, hardware and optional services matter. Shift4 needs a tailored quote and cannot be ranked as zero cost. Merchant processing fees remain payable; do not assume they can be recovered through card surcharging.`,
   },
   {
     q: 'Do I need a contract to get an EFTPOS terminal?',
-    a: 'Not with Zeller, Square, or Stripe — all three are no-contract, purchase-hardware-outright providers. Tyro typically requires a minimum term agreement. Shift4 uses a merchant services contract. For most tradies, the no-contract providers are the right choice.',
+    a: `The listed terms are ${contractSummary}. Hardware may be purchased or rented depending on the selected product. Read the current merchant agreement and confirm any minimum fees, rental, cancellation and eligibility conditions before signing.`,
   },
 ]
 
@@ -100,12 +110,12 @@ export default function ProvidersIndexPage() {
           <Breadcrumb crumbs={crumbs} />
           <div className="hero-meta">
             <span className="inline-block px-2 py-0.5 bg-white/10 text-white/70 rounded text-xs font-semibold">Provider Directory</span>
-            <span>·</span><span>Updated {siteMeta.lastVerifiedDisplay}</span>
+            <span>·</span><span>Editorial review {siteMeta.lastVerifiedDisplay}</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-bold text-white leading-tight mt-3">
             All EFTPOS Providers for Australian Tradies
           </h1>
-          <p className="hero-sub">5 providers reviewed and ranked. Real rates, SIM connectivity, and settlement speed — updated April 2026.</p>
+          <p className="hero-sub">5 providers compared. {pricingChecked ? `Selected pricing checked ${pricingChecked}.` : 'See each provider’s pricing check date.'} Existing editorial scores are separate from current cost estimates.</p>
         </div>
       </header>
 
@@ -116,9 +126,9 @@ export default function ProvidersIndexPage() {
           <div className="mb-7 pb-6 border-b border-slate-100">
             <div className="flex flex-wrap gap-2">
               {[
-                { need: 'Lowest fees',    provider: 'Zeller', href: '/providers/zeller' },
-                { need: 'Works offline',  provider: 'Square', href: '/providers/square' },
-                { need: 'No upfront cost',provider: 'Shift4', href: '/providers/shift4' },
+                { need: 'Optional mobile SIM', provider: 'Zeller', href: '/providers/zeller' },
+                { need: 'Offline mode (conditions apply)', provider: 'Square', href: '/providers/square' },
+                { need: 'Tailored quote', provider: 'Shift4', href: '/providers/shift4' },
               ].map(({ need, provider, href }) => (
                 <Link
                   key={href}

@@ -20,21 +20,21 @@ const crumbs = [
 ]
 
 const faqs = [
-  { q: 'Does Zeller work without WiFi?', a: 'Yes — Zeller Terminal 1 supports an optional SIM plan (Optus, $15/month, no lock-in). The terminal operates on Optus mobile data, independently of any customer WiFi or phone hotspot.' },
-  { q: 'What is Zeller\'s in-person rate?', a: '1.4% flat for in-person tap, chip, or swipe. No fixed per-transaction fee. Remote payments (payment links, invoices) are 1.7% + $0.25.' },
-  { q: 'Does Zeller have nightly, next business day settlement?', a: 'Yes — payments settle same business day into your Zeller Transaction Account. Transfers to an external bank account are next business day.' },
-  { q: 'What is the Zeller Terminal 1 price?', a: '$99 AUD. The Terminal 2 (paperless, no receipt printer) is $199. Tap to Pay on your phone is $0 hardware cost.' },
-  { q: 'Is Zeller good for glaziers and electricians?', a: 'Yes — the SIM plan is the key advantage. Dead zones in buildings are a reality for glaziers (high floors, mechanical rooms) and electricians (switchboards, underground). The SIM terminal eliminates WiFi dependency.' },
+  { q: 'Does Zeller work without WiFi?', a: 'Yes — Zeller Terminal 1x supports an optional SIM plan (Optus, $15/month, no lock-in). The terminal operates on Optus mobile data, independently of any customer WiFi or phone hotspot.' },
+  { q: 'What is Zeller\'s in-person rate?', a: '1.4% including GST for ordinary standalone in-person Terminal payments, with no fixed per-transaction fee. Online Payment Links and invoice payments are separate products. Zeller’s Payment Links page currently shows conflicting headline and FAQ rates; confirm the current rate before relying on it.' },
+  { q: 'How does Zeller settlement depend on the account?', a: 'Zeller advertises nightly settlement to its Transaction Account. Settlement to a nominated external bank account is next business day, subject to provider conditions.' },
+  { q: 'What is the Zeller Terminal 1x price?', a: '$99 including GST is the current displayed offer for either Terminal 1x or Terminal 2, against a displayed regular price of $199. Tap to Pay requires a compatible phone rather than a separate terminal; processing and phone/data costs still apply.' },
+  { q: 'Is Zeller good for glaziers and electricians?', a: 'The optional Optus SIM reduces dependence on customer WiFi where mobile coverage is available. It does not solve zero-signal job sites: Zeller requires an active internet connection and has no offline mode.' },
   { q: 'Can my whole team use Zeller?', a: 'Yes — you can issue multiple Zeller Terminals to different team members. All payments settle centrally into your Zeller Transaction Account, with a full transaction log per device. No expensive per-terminal rental fees — you just buy the hardware outright.' },
-  { q: 'Can I accept payments over the phone?', a: 'Yes — Zeller supports MOTO (mail order / telephone order) payments via the Virtual Terminal in your dashboard. The rate is 1.75% + $0.25 per transaction. Useful for deposits, quotes accepted by phone, or clients who can\'t be present.' },
-  { q: 'Can I get a lower rate than 1.4%?', a: 'Possibly — Zeller offers custom rates for businesses processing more than $250,000 per year in card payments. Contact Zeller\'s sales team to discuss. For most sole traders and small trade businesses, the standard 1.4% is already the lowest published flat rate available in Australia.' },
-  { q: 'Can I pass the fee on to my customer?', a: 'Yes — Zeller supports surcharging. You can configure a surcharge so the 1.4% fee is added to the customer\'s total rather than absorbed by you. This brings your effective processing cost to 0%. You must disclose the surcharge to customers before they pay.' },
+  { q: 'Can I accept payments over the phone?', a: 'Zeller lists MOTO (mail order / telephone order) payments separately at 1.7% including GST. Confirm eligibility and the relevant Virtual Terminal terms; this is separate from ordinary in-person Terminal payments and Payment Links.' },
+  { q: 'Can I get a lower rate than 1.4%?', a: 'Zeller offers custom pricing for eligible businesses. Its ordinary standalone Terminal rate is 1.4% including GST. Compare complete costs: Tyro also publishes 1.3% standard in-person pricing plus mandatory terminal rental.' },
+  { q: 'Can I pass the fee on to my customer?', a: 'Zeller says it disabled card surcharging on 1 October 2026. Ordinary card-payment comparisons must include merchant processing fees; do not assume these can be passed to the customer.' },
 ]
 
 const setupSteps = [
   { title: 'Sign up online', body: 'Create your Zeller account at myzeller.com/au. Australian business (ABN required). Approval typically within 24 hours.' },
-  { title: 'Order Terminal 1', body: 'Add Terminal 1 ($99) to your cart. Add the SIM plan ($15/mo, Optus) at checkout if you work on sites without reliable WiFi.' },
-  { title: 'Set up your Zeller Transaction Account', body: 'This is where nightly, next business day settlement goes. Set it as your primary settlement account in the dashboard.' },
+  { title: 'Order Terminal 1x', body: 'Confirm the current Terminal 1x offer ($99 incl. GST when checked). The optional Optus SIM costs $15 including the first month, then $15/month including GST; check coverage before ordering.' },
+  { title: 'Set up your Zeller Transaction Account', body: 'Choose a Zeller Transaction Account for advertised nightly settlement, or a nominated external account for next-business-day settlement. Confirm the applicable conditions.' },
   { title: 'Set up Tap to Pay (optional)', body: 'Download the Zeller app on your iPhone or Android. Enable Tap to Pay — accept cards on your phone immediately, no hardware wait.' },
   { title: 'Configure payment links', body: 'In the dashboard, set up your payment link template. Send via SMS or email for remote payment. Useful for deposits, absent clients, and after-hours invoicing.' },
   { title: 'Add Zeller Invoice (optional)', body: 'Enable invoicing from the dashboard. Send itemised tax invoices with a built-in payment link — client pays directly from the invoice.' },
@@ -44,8 +44,11 @@ const SITE = 'https://tradiepayau.directory'
 const _p = providers.find(p => p.id === 'zeller')
 const lastVerified = _p?.lastVerified ?? '2026-04-05'
 const lastVerifiedDisplay = new Date(lastVerified).toLocaleString('en-AU', { month: 'long', year: 'numeric' })
+const pricingVerifiedDisplay = _p?.pricingLastVerified
+  ? new Date(_p.pricingLastVerified).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  : 'Not verified'
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'Review', inLanguage: 'en-AU', name: 'Zeller for Australian Tradies — Full Review (2026)', description: 'Lowest rate, SIM-enabled terminals, and nightly, next business day settlement. Everything an Australian tradie needs to know about Zeller EFTPOS.', url: `${SITE}/providers/zeller`, datePublished: '2026-01-15', dateModified: lastVerified, reviewRating: { '@type': 'Rating', ratingValue: '4.8', bestRating: '5', worstRating: '1' }, itemReviewed: { '@type': 'FinancialService', name: 'Zeller', url: 'https://www.myzeller.com/au', description: 'Australian EFTPOS and business banking provider offering flat-rate card payments, SIM-enabled terminals, and nightly, next business day settlement.', aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.8', reviewCount: '3', bestRating: '5', worstRating: '1' } }, author: { '@type': 'Organization', name: 'TradiePay AU Editorial Team', url: `${SITE}/about` }, publisher: { '@type': 'Organization', name: 'TradiePay AU', url: SITE } },
+  { '@context': 'https://schema.org', '@type': 'Review', inLanguage: 'en-AU', name: 'Zeller for Australian Tradies — Full Review (2026)', description: 'Published 1.4% standalone Terminal rate, optional SIM connectivity, and settlement account choices. Everything an Australian tradie needs to know about Zeller EFTPOS.', url: `${SITE}/providers/zeller`, datePublished: '2026-01-15', dateModified: lastVerified, reviewRating: { '@type': 'Rating', ratingValue: '4.8', bestRating: '5', worstRating: '1' }, itemReviewed: { '@type': 'FinancialService', name: 'Zeller', url: 'https://www.myzeller.com/au', description: 'Australian EFTPOS and business banking provider offering flat-rate card payments, SIM-enabled terminals, with account-dependent settlement.', aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.8', reviewCount: '3', bestRating: '5', worstRating: '1' } }, author: { '@type': 'Organization', name: 'TradiePay AU Editorial Team', url: `${SITE}/about` }, publisher: { '@type': 'Organization', name: 'TradiePay AU', url: SITE } },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: 'All Providers', item: `${SITE}/providers` }, { '@type': 'ListItem', position: 3, name: 'Zeller Review', item: `${SITE}/providers/zeller` }] },
   { '@context': 'https://schema.org', '@type': 'HowTo', name: 'How to set up Zeller for your trade business', step: setupSteps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.title, text: s.body })) },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
@@ -56,7 +59,7 @@ export default function ZellerPage() {
     <>
       <Meta
         title="Zeller for Australian Tradies — Full Review (2026)"
-        description="Lowest rate, SIM-enabled terminals, and nightly, next business day settlement. Everything an Australian tradie needs to know about Zeller EFTPOS."
+        description="Published 1.4% standalone Terminal rate, optional SIM connectivity, and settlement account choices. Everything an Australian tradie needs to know about Zeller EFTPOS."
         canonical="/providers/zeller"
         ogType="article"
         jsonLd={jsonLd}
@@ -65,14 +68,14 @@ export default function ZellerPage() {
       <ProviderHero
         providerId="zeller"
         heading="Zeller for Tradies — Full Review (2026)"
-        subheading="Lowest rate. SIM-enabled terminals. Nightly, next business day settlement. Here's everything a tradie needs to know about Zeller."
+        subheading="Published 1.4% Terminal rate. Optional SIM connectivity. Nightly settlement to a Zeller account. Here's everything a tradie needs to know about Zeller."
         bgImage="/zeller-hero.webp"
         bgImageAlt="Tradie holding a Zeller Terminal beside his work ute"
         rating={4.8}
         crumbs={crumbs}
         keyStats={[
           { label: 'Rate', value: '1.4%' },
-          { label: 'Hardware', value: '$99' },
+          { label: 'Hardware offer', value: '$99 incl. GST' },
           { label: 'SIM', value: '$15/mo' },
         ]}
         signupLabel="Get Zeller →"
@@ -89,10 +92,11 @@ export default function ZellerPage() {
           { href: '#faq', label: 'FAQ' },
         ]}
         shareTitle="Zeller for Tradies — Full Review (2026)"
-        shareText="Lowest rate, SIM-enabled terminals, and nightly, next business day settlement. See if Zeller is right for your trade."
+        shareText="Published 1.4% standalone Terminal rate, optional SIM connectivity, and settlement account choices. See if Zeller is right for your trade."
         shareUrl="https://tradiepayau.directory/providers/zeller"
       />
       <StickyProviderBar providerId="zeller" />
+      <p className="container-page pt-4 text-xs text-slate-500">Selected pricing and connectivity checked {pricingVerifiedDisplay}. Broader review date shown above. <a href="https://www.myzeller.com/au/pricing" target="_blank" rel="noopener noreferrer" className="text-brand-blue underline">Official pricing and conditions</a>.</p>
       <SectionNav sections={[{id:'fees',label:'Fees'},{id:'hardware',label:'Hardware'},{id:'connectivity',label:'Connectivity'},{id:'settlement',label:'Settlement'},{id:'setup',label:'Setup'},{id:'faq',label:'FAQ'}]} cta={<AffiliateButton providerId="zeller" label="section-nav" campaign="provider-nav" intent="signup" className="px-3 py-1.5 bg-brand-blue text-white text-xs font-semibold rounded-xl hover:bg-blue-600 transition-colors">Get Zeller →</AffiliateButton>} />
       <ProviderVerdict providerId="zeller" />
 
@@ -103,10 +107,10 @@ export default function ZellerPage() {
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center mb-4">
             {[
               { label: 'In-person rate', value: '1.4%' },
-              { label: 'Hardware', value: '$99' },
+              { label: 'Hardware offer', value: '$99 incl. GST' },
               { label: 'Monthly fee', value: '$0' },
               { label: 'SIM connectivity', value: '$15/mo' },
-              { label: 'Settlement', value: 'Same day' },
+              { label: 'Settlement', value: 'Account dependent' },
             ].map((s, i) => (
               <div key={i} className="bg-white/70 rounded-xl p-3">
                 <span className="block text-[11px] text-slate-500 mb-1">{s.label}</span>
@@ -116,10 +120,10 @@ export default function ZellerPage() {
           </div>
           <div className="flex flex-col sm:flex-row gap-2 text-xs">
             <span className="flex-1 bg-green-50 border border-green-200 rounded-xl px-3 py-2 text-green-800">
-              <strong>Best for:</strong> Tradies working without WiFi — SIM runs on Optus, not customer internet
+              <strong>Best for:</strong> Tradies without reliable WiFi where the optional Optus SIM has coverage
             </span>
             <span className="flex-1 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-amber-800">
-              <strong>Skip if:</strong> You regularly work underground — no SIM signal; use Square offline mode
+              <strong>Skip if:</strong> Your sites have no internet connection — Zeller has no offline mode
             </span>
           </div>
         </div>
@@ -131,7 +135,7 @@ export default function ZellerPage() {
           {[
             { label: 'In-person rate', value: '1.4%', highlight: true },
             { label: 'Monthly fee', value: '$0' },
-            { label: 'Settlement', value: 'Same day' },
+            { label: 'Settlement', value: 'Account dependent' },
             { label: 'Aussie businesses', value: '100,000+' },
           ].map((s, i) => (
             <motion.div
@@ -149,15 +153,15 @@ export default function ZellerPage() {
         </div>
 
         <div className="prose-sm max-w-none text-slate-600 space-y-4">
-          <p>Zeller is an Australian fintech (Melbourne, founded 2020) built specifically for the Australian market. For tradies, it ticks the three boxes that matter most: the lowest published flat rate (1.4%), SIM-enabled terminals that don't rely on customer WiFi, and nightly, next business day settlement into a Zeller account. More than 100,000 Australian businesses are already using it.</p>
-          <p>Unlike setting up merchant facilities with a bank — which is complex, slow, and often requires paperwork — Zeller approval is typically fast — just your ABN, online. As of {lastVerifiedDisplay}, Zeller is our top pick for most Australian tradies doing on-site work where connectivity is variable.</p>
+          <p>Zeller is an Australian fintech (Melbourne, founded 2020) built specifically for the Australian market. For tradies, it ticks the three boxes that matter most: a published 1.4% standalone Terminal rate including GST, optional SIM connectivity where mobile coverage is available, and advertised nightly settlement into a Zeller account. More than 100,000 Australian businesses are already using it.</p>
+          <p>Unlike setting up merchant facilities with a bank — which is complex, slow, and often requires paperwork — Zeller approval is typically fast — just your ABN, online. Its fit depends on total costs, receipt needs and local mobile coverage. The 1.4% processing rate is not a claim that Zeller is cheapest for every business.</p>
         </div>
 
         {/* Product ecosystem */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8">
           {[
             { emoji: '📱', title: 'Free invoicing', body: 'Send itemised tax invoices with a built-in pay-now link' },
-            { emoji: '🏦', title: 'Transaction account', body: 'Free business account — nightly, next business day settlement lands here' },
+            { emoji: '🏦', title: 'Transaction account', body: 'Business account with advertised nightly settlement, subject to conditions' },
             { emoji: '💳', title: 'Debit card', body: 'Free Mastercard to spend your settled funds immediately' },
             { emoji: '👥', title: 'Team terminals', body: 'Multiple devices, one account — no per-terminal rental' },
           ].map((p, i) => (
@@ -186,12 +190,12 @@ export default function ZellerPage() {
         <div className="mt-6 bg-green-50 border border-green-200 rounded-2xl p-5">
           <p className="text-xs font-bold uppercase tracking-widest text-green-700 mb-2">Illustrative savings example</p>
           <p className="text-sm text-green-900 font-semibold mb-1">Electrician doing $12,000/month in card payments</p>
-          <p className="text-sm text-green-800">At Zeller's 1.4%, total processing costs = <strong>$168/month</strong>. At Square's 1.6%, that would be $192/month. Zeller saves <strong>$24/month ($288/year)</strong> — and the $99 terminal pays for itself in under 4 months.</p>
+          <p className="text-sm text-green-800">At Zeller's 1.4%, total processing costs = <strong>$168/month</strong>. At Square's 1.6%, that would be $192/month. The processing-fee difference is <strong>$24/month ($288/year)</strong>. This example excludes hardware, optional SIM costs and other services; a Zeller SIM adds $15/month.</p>
         </div>
 
         {/* Author credentials */}
         <p className="mt-5 text-xs text-slate-400">
-          Reviewed by the <strong>TradiePay AU Editorial Team</strong> — rates verified against Zeller's published pricing, {lastVerifiedDisplay}. Rankings are editorially independent.
+          Reviewed by the <strong>TradiePay AU Editorial Team</strong> — broader review dated {lastVerifiedDisplay}. Selected pricing and connectivity checks are dated separately above. Rankings are editorially independent.
         </p>
       </section>
 
@@ -210,12 +214,12 @@ export default function ZellerPage() {
           <ComparisonTable
             headers={['Payment type', 'Rate', 'Fixed fee', 'Notes']}
             rows={[
-              { highlight: true, cells: ['In-person (tap/chip/swipe)', '1.4%', '$0', 'Terminal 1, Terminal 2, or Tap to Pay'] },
-              { cells: ['Payment links', '1.7%', '+$0.25', 'Send via SMS or email'] },
-              { cells: ['Invoicing', '1.7%', '+$0.25', 'Built-in Zeller Invoice'] },
+              { highlight: true, cells: ['Standalone Terminal in-person', '1.4% incl. GST', '$0', 'Terminal 1x or Terminal 2; merchant pays processing fees'] },
+              { cells: ['Payment links', 'Confirm current rate', 'Confirm with Zeller', 'Headline and FAQ rates conflict on the official product page'] },
+              { cells: ['Invoice payments', 'Confirm applicable rate', 'Confirm with Zeller', 'Separate product and eligibility-limited promotions; not the Terminal rate'] },
               { cells: ['Monthly fee', '$0', '—', 'No monthly or account fee'] },
               { cells: ['SIM plan', '$15/mo', '—', 'Optus network, no lock-in, optional'] },
-              { cells: ['Surcharge to customer', '0%', '$0', 'Pass the 1.4% fee to customer — disclose before payment'] },
+              { cells: ['MOTO', '1.7% incl. GST', '—', 'Separate mail/telephone-order payment product'] },
             ]}
           />
         </div>
@@ -235,23 +239,23 @@ export default function ZellerPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           {[
             {
-              name: 'Terminal 1',
-              price: '$99',
-              best: 'Best for most tradies',
+              name: 'Terminal 1x',
+              price: '$99 incl. GST offer',
+              best: 'Current offer; displayed regular price $199',
               featured: true,
               features: ['Receipt printer (paper roll)', 'WiFi + Ethernet + SIM', '1,300+ transaction battery', 'Landscape touchscreen'],
             },
             {
               name: 'Terminal 2',
-              price: '$199',
-              best: 'Paperless option',
+              price: '$99 incl. GST offer',
+              best: 'Paperless; displayed regular price $199',
               featured: false,
               features: ['No receipt printer — digital only', 'WiFi + Ethernet + SIM', '1,300+ transaction battery', 'Larger display'],
             },
             {
               name: 'Tap to Pay',
               price: '$0 hardware',
-              best: 'Zero-cost starter',
+              best: 'Compatible phone required; processing/data costs apply',
               featured: false,
               features: ['Use your iPhone or Android', '1.4% rate, same as Terminal', 'No hardware to carry', 'Phone battery is your dependency'],
             },
@@ -306,11 +310,11 @@ export default function ZellerPage() {
               </thead>
               <tbody>
                 {[
-                  { site: '🏠 Residential suburban', rec: 'WiFi or Tap to Pay — customer WiFi reliable', sim: '✓ Yes' },
-                  { site: '🏗️ New estate (no WiFi)', rec: 'SIM plan essential — no customer WiFi available', sim: '✓ Yes' },
-                  { site: '🏢 Commercial / high-rise', rec: 'SIM plan — building WiFi unreliable, Optus usually adequate', sim: '✓ Usually' },
+                  { site: '🏠 Residential suburban', rec: 'Use available WiFi, hotspot or optional SIM after checking the connection', sim: 'Check coverage' },
+                  { site: '🏗️ New estate (no WiFi)', rec: 'Optional SIM or phone hotspot requires mobile coverage', sim: 'Check coverage' },
+                  { site: '🏢 Commercial / high-rise', rec: 'Test WiFi and mobile signal at the actual payment location', sim: 'Test first' },
                   { site: '⚡ Mechanical rooms / switchboards', rec: 'SIM plan. Test before quoting — Square as backup for dead zones', sim: '⚠️ Test first' },
-                  { site: '🕳️ Underground / basement', rec: 'Square Terminal offline mode — SIM has no signal here', sim: '✗ No' },
+                  { site: '🕳️ Underground / basement', rec: 'If all connections fail, Zeller cannot accept payments offline', sim: 'Test first' },
                   { site: '🌾 Rural / remote', rec: 'Check Optus coverage map — Square offline as backup', sim: '⚠️ Check map' },
                 ].map((row, i) => (
                   <tr key={i} className={`border-b border-slate-100 last:border-0 ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}`}>
@@ -323,7 +327,7 @@ export default function ZellerPage() {
             </table>
           </div>
           <div className="mt-5 breakeven-box">
-            <strong>Two-device strategy:</strong> For glaziers and electricians working in known dead zones, carry a Zeller Terminal 1 (SIM) as your primary and a Square Terminal (offline mode) as your backup. Both have no monthly fee — you only pay when you use them.
+            <strong>Two-device strategy:</strong> For known coverage gaps, consider a compatible offline-payment option as a backup. Neither Zeller nor Square Free POS has a base monthly fee, but the Zeller SIM costs $15/month and Square offline payments must reconnect within 24 hours of the first offline payment; declined or expired payments remain your risk.
           </div>
         </div>
       </section>
@@ -341,12 +345,12 @@ export default function ZellerPage() {
         </motion.h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div className="bg-green-50 border border-green-200 rounded-xl p-5">
-            <h3 className="font-bold text-green-800 mb-2">Nightly, next business day settlement ✓</h3>
-            <p className="text-sm text-green-700">Payments settle same business day into your <strong>Zeller Transaction Account</strong>. If you buy materials same-day as your client pays, the funds are available when you need them.</p>
+            <h3 className="font-bold text-green-800 mb-2">Nightly to a Zeller account</h3>
+            <p className="text-sm text-green-700">Zeller advertises nightly settlement into a <strong>Zeller Transaction Account</strong>, subject to its settlement conditions. Do not assume funds are available immediately after a customer pays.</p>
           </div>
           <div className="lg-light rounded-xl p-5">
             <h3 className="font-bold text-brand-dark mb-2">External bank: next business day</h3>
-            <p className="text-sm text-slate-600">Transfers from your Zeller Transaction Account to your external bank account settle next business day. For fastest cash flow, use your Zeller account for day-to-day payments.</p>
+            <p className="text-sm text-slate-600">Settlement to a nominated external bank account is next business day, subject to provider conditions. Confirm the settlement account and timing that apply to your business.</p>
           </div>
         </div>
       </section>
