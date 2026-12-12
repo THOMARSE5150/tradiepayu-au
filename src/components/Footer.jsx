@@ -1,11 +1,13 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import Logo from './Logo'
-import siteMeta from '../data/site-meta.json'
+import providersData from '../data/providers.json'
 import { STATES } from '../data/states'
 
+const pricingCheckedDisplay = new Date(`${providersData[0].pricingLastVerified}T00:00:00Z`).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+
 const providers = [
-  { label: 'Zeller', desc: 'Lowest fees',       href: '/providers/zeller' },
+  { label: 'Zeller', desc: 'Optional SIM',       href: '/providers/zeller' },
   { label: 'Square', desc: 'Works offline',      href: '/providers/square' },
   { label: 'Stripe', desc: 'Online payments',    href: '/providers/stripe' },
   { label: 'Tyro',   desc: 'Tailored pricing',   href: '/providers/tyro' },
@@ -27,9 +29,9 @@ const blog = [
 ]
 
 const decisionCues = [
-  { lead: 'Lowest fees',    name: 'Zeller', href: '/providers/zeller' },
+  { lead: 'Optional SIM',    name: 'Zeller', href: '/providers/zeller' },
   { lead: 'Offline backup', name: 'Square', href: '/providers/square' },
-  { lead: 'Online stack',   name: 'Stripe', href: '/providers/stripe' },
+  { lead: 'Online payments',   name: 'Stripe', href: '/providers/stripe' },
 ]
 
 // ─── Decision band ────────────────────────────────────────────────────────────
@@ -39,7 +41,7 @@ const decisionCues = [
 const HOOKS = [
   'Pick the right setup for your work.',
   'Choose what actually fits your jobs.',
-  'Most tradies choose based on this.',
+  'Compare how you take payments.',
 ]
 
 function getSessionHook() {
@@ -65,7 +67,7 @@ function DecisionBand() {
           {/* Left: hook + editorial cue list */}
           <div className="flex-1 min-w-0">
             <p className="text-white/30 text-xs tracking-widest uppercase mb-3">
-              Independent · Updated {siteMeta.lastVerifiedDisplay}
+              Selected pricing checked {pricingCheckedDisplay}
             </p>
             <h2 className="text-white font-bold text-2xl sm:text-3xl tracking-tight mb-5">
               {hook}
@@ -240,7 +242,7 @@ export default function Footer() {
 
       {/* Bottom strip */}
       <div className="border-t border-white/[0.05] py-5 px-4 text-center text-xs text-slate-700">
-        Rates as of {siteMeta.lastVerifiedDisplay} · General information only, not financial advice · TradiePay AU · ABN 77 133 011 874 · Some links are referral links and do not affect our rankings
+        Selected pricing checked {pricingCheckedDisplay} · General information only, not financial advice · TradiePay AU · ABN 77 133 011 874 · Some links are referral links and do not affect our rankings
       </div>
 
     </footer>

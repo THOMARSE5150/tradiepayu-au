@@ -246,7 +246,7 @@ export default function Home() {
             <div className="mt-6 max-w-2xl">
               <p className="text-white text-sm font-semibold">How do you usually get paid?</p>
               <p className="text-white/60 text-xs mt-1">Pick the path that matches how you actually get paid.</p>
-              <div className="mt-3 flex flex-col md:flex-row gap-2">
+              <div className="mt-3 flex flex-col md:flex-row md:items-start gap-2">
                 <Link
                   to="/calculator"
                   onClick={() => trackHomepageFlowRouterClick({ route_choice: 'onsite', destination: '/calculator', variant: heroVariant })}
@@ -255,14 +255,23 @@ export default function Home() {
                   <span>I take payment on site</span>
                   <span className="text-white/40">→</span>
                 </Link>
-                <Link
-                  to="/calculator"
-                  onClick={() => trackHomepageFlowRouterClick({ route_choice: 'invoice', destination: '/calculator', variant: heroVariant })}
-                  className="flex-1 inline-flex items-center justify-between gap-2 px-4 py-3 bg-white/5 border border-white/15 hover:bg-white/10 hover:border-white/30 rounded-2xl text-white text-sm font-medium transition-colors"
+                <details
+                  id="invoice-options"
+                  className="flex-1 rounded-2xl border border-white/15 bg-white/5 text-white"
+                  onToggle={event => {
+                    if (event.currentTarget.open) {
+                      trackHomepageFlowRouterClick({ route_choice: 'invoice', destination: '#invoice-options', variant: heroVariant })
+                    }
+                  }}
                 >
-                  <span>I send invoices / get paid later</span>
-                  <span className="text-white/40">→</span>
-                </Link>
+                  <summary className="cursor-pointer rounded-2xl px-4 py-3 text-sm font-medium hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+                    I send invoices / get paid later
+                  </summary>
+                  <div className="space-y-3 px-4 pb-4 text-sm leading-relaxed text-white/90">
+                    <p><strong>Bank transfer:</strong> Put the due date, payment details and invoice number together so the customer knows what reference to use.</p>
+                    <p><strong>Card payment:</strong> If your invoicing app supports a payment link, check its online fee before adding it. The calculator compares in-person card payments only.</p>
+                  </div>
+                </details>
                 <Link
                   to="/how-tradies-get-paid"
                   onClick={() => trackHomepageFlowRouterClick({ route_choice: 'unsure', destination: '/how-tradies-get-paid', variant: heroVariant })}
@@ -414,10 +423,10 @@ export default function Home() {
               {
                 icon: '💻',
                 heading: 'Online invoicing, subscriptions, or websites',
-                body: 'If your business takes payments online, via a website, or through a CRM integration, Stripe\'s API is unmatched.',
+                body: 'If you send invoices or take deposits online, compare payment link fees and check that the service works with your invoicing software.',
                 pick: 'Stripe',
                 pickId: 'stripe',
-                why: 'Best API · 24/7 support · payment links',
+                why: 'Online payments · payment links',
               },
             ].map(s => (
               <div key={s.heading} className="bg-white rounded-2xl border border-slate-100 p-5 flex gap-4">
@@ -440,7 +449,7 @@ export default function Home() {
                       to={`/providers/${s.pickId}`}
                       className="text-xs text-slate-400 hover:text-brand-blue transition-colors"
                     >
-                      Review ↗
+                      Read the {s.pick} review
                     </Link>
                     <span className="text-[11px] text-slate-400 hidden sm:inline">{s.why}</span>
                   </div>
@@ -480,7 +489,7 @@ export default function Home() {
                 </Link>
                 <span>·</span>
                 <AffiliateButton providerId="square" label="midpage-alt-square" campaign="homepage-mid" intent="signup" className="hover:text-slate-300 transition-colors">
-                  Square ↗
+                  Sign up with Square
                 </AffiliateButton>
                 <span>·</span>
                 <Link to="/providers" className="hover:text-slate-300 transition-colors">All providers</Link>
