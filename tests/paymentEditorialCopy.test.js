@@ -21,3 +21,21 @@ for (const [name, slug, expected] of scenarios) {
     assert.ok(schemas.some(s => s['@type'] === 'Article' && s.url.endsWith(path)))
   })
 }
+
+test('electricians trade FAQ explains the current card surcharge rules', async () => {
+  const question = 'Should electricians charge a surcharge for card payments?'
+  const path = '/trades/electricians'
+  const component = await loadComponent('src/pages/trades/ElectriciansPage.jsx', 'ElectriciansPage')
+  const { html, schemas } = renderComponent(component, { path, route: path })
+  assert.match(html, /<button[^>]*aria-expanded="false"[^>]*>[\s\S]*?Should electricians charge a surcharge for card payments\?/)
+  const faq = schemas.find(s => s['@type'] === 'FAQPage')
+  const matches = faq?.mainEntity.filter(item => item.name === question) || []
+  assert.equal(matches.length, 1)
+  const answer = matches[0].acceptedAnswer.text
+  assert.match(answer, /1 October 2026/)
+  assert.match(answer, /cannot add a card surcharge/)
+  assert.match(answer, /Visa, Mastercard, American Express, UnionPay or eftpos/)
+  assert.match(answer, /overall prices/)
+  assert.match(answer, /https:\/\/www\.accc\.gov\.au\/consumers\/pricing\/card-surcharges/)
+  assert.doesNotMatch(answer, /the exception|passes the fee|0% merchant cost/i)
+})
