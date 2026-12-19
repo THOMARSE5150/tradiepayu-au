@@ -118,7 +118,7 @@ const WATCHFOR = [
   },
   {
     heading: 'Surcharging rules apply in Australia',
-    body:    'If you pass EFTPOS fees to your customer, the RBA\'s surcharging rules apply. You can only surcharge up to your actual cost — not a flat percentage above it. Seek advice before enabling surcharging in your pricing.',
+    body: "From 1 October 2026, businesses cannot add card surcharges for Visa, Mastercard, American Express, UnionPay or eftpos payments. Build card costs into your overall price instead.",
   },
   {
     heading: 'SIM coverage in your work areas',

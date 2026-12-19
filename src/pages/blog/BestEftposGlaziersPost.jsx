@@ -50,7 +50,7 @@ const faqs = [
   },
   {
     q: 'Should glaziers use surcharging?',
-    a: "On emergency glazing jobs where the customer is already stressed, surcharging can add friction at the worst moment. On larger commercial or residential jobs booked in advance, disclosing a 1.4% surcharge on the quote is common and accepted. At Zeller's rate, you can choose to absorb the fee (maximising customer goodwill) or pass it on (maximising revenue). Either way, 1.4% is the lowest defensible surcharge rate in Australia.",
+    a: "From 1 October 2026, businesses cannot add card surcharges for Visa, Mastercard, American Express, UnionPay or eftpos payments. Build card costs into your overall price instead.",
   },
 ]
 

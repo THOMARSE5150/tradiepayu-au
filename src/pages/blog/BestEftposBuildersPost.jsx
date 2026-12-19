@@ -19,12 +19,12 @@ const crumbs = [
 
 const comparisonHeaders = ['', 'Zeller Terminal 1', 'Square Terminal', 'Stripe Reader', 'Tyro']
 const comparisonRows = [
-  { highlight: true, cells: ['In-person rate', '1.4%', '1.6%', '1.7% + $0.10', 'Quote'] },
+  { highlight: true, cells: ['In-person rate', '1.4%', '1.6%', '1.65% + $0.10 (domestic)', '1.3% (plan conditions + rental)'] },
   { cells: ['Hardware cost', '$99', '$329', '$89', 'Quote'] },
   { cells: ['SIM connectivity', '✓ $15/mo', '✗', '✗', '✗'] },
   { cells: ['Offline mode', '✗', '✓', '✗', '✗'] },
   { cells: ['Settlement', 'Same day', 'Next day', '2 days', 'Next day'] },
-  { cells: ['Payment links', '✓ 1.7%', '✓ 2.2%', '✓ 1.7%+$0.30', '✓ 1.4%'] },
+  { cells: ['Payment links', '1.75% + $0.25', '2.2%', '1.65% + $0.30 (domestic)', '1.4% incl. GST (eligible Visa/Mastercard)'] },
   { cells: ['Invoicing', '✓ Free', '✓ Free', '✓ Via Stripe', '✓ Via Tyro'] },
   { cells: ['Multiple terminals', '✓ Buy hardware', '✓ Buy hardware', '✓ Buy hardware', '✓'] },
 ]
@@ -36,7 +36,7 @@ const faqs = [
   },
   {
     q: 'Can I take deposits and progress payments with EFTPOS?',
-    a: 'Yes — all four providers support payment links and invoicing that can be sent before or after on-site visits. Zeller supports payment links (1.7%) and a built-in invoice tool. Square has Square Invoices (2.2% for online payments). Stripe has Stripe Invoicing. Tyro has Payment Links at 1.4% incl. GST. For progress payments, a payment link sent via SMS is often more practical than requiring the client to be present on site.',
+    a: 'Yes — all four providers support payment links and invoicing that can be sent before or after on-site visits. Zeller supports Payment Links (1.75% + $0.25) and a built-in invoice tool. Square has Square Invoices (2.2% for online payments). Stripe has Stripe Invoicing. Tyro has Payment Links at 1.4% incl. GST. For progress payments, a payment link sent via SMS is often more practical than requiring the client to be present on site.',
   },
   {
     q: 'Do builders need SIM connectivity in their EFTPOS terminal?',
@@ -48,11 +48,11 @@ const faqs = [
   },
   {
     q: 'Should builders use surcharging?',
-    a: 'Surcharging (passing the card fee to the client) makes sense for builders with high card volumes or commercial clients. On a $15,000 progress payment, the 1.4% processing fee is $210 — worth recovering. Enable surcharging in the Zeller dashboard and disclose it on your quote or invoice. Under RBA rules, the surcharge must not exceed your actual cost of card acceptance (1.4% for Zeller in-person).',
+    a: "From 1 October 2026, businesses cannot add card surcharges for Visa, Mastercard, American Express, UnionPay or eftpos payments. Build card costs into your overall price instead.",
   },
   {
     q: 'What is the best way to take a large payment on a building site?',
-    a: "For large amounts (over $5,000), sending a payment link via SMS or email before the client is on site is more reliable than processing at the terminal — it avoids connectivity issues and gives the client flexibility to pay from their banking app. Zeller's Payment Links (1.7%) and Tyro's Payment Links (1.4% incl. GST) are both solid options. For final payments collected in person, the terminal remains the lowest-cost method.",
+    a: "For large amounts (over $5,000), sending a payment link via SMS or email before the client is on site is more reliable than processing at the terminal — it avoids connectivity issues and gives the client flexibility to pay from their banking app. Zeller's Payment Links (1.75% + $0.25) and Tyro's Payment Links (1.4% incl. GST) are both solid options. For final payments collected in person, the terminal remains the lowest-cost method.",
   },
 ]
 
@@ -157,7 +157,7 @@ export default function BestEftposBuildersPost() {
           <div className="grid sm:grid-cols-2 gap-3">
             {[
               { title: 'Deposits before the job starts', body: 'Most builders take 10–20% deposits. The client is rarely on site — a payment link sent via SMS is the cleanest method. All major providers support this.' },
-              { title: 'Progress payment claims', body: 'Builders invoice at stages: slab down, frame up, lock-up, practical completion. Payment links or invoices with a pay-now button work well for remote clients. Tyro\'s 1.4% payment links rate is the cheapest option here.' },
+              { title: 'Progress payment claims', body: 'Builders invoice at stages: slab down, frame up, lock-up, practical completion. Payment links or invoices with a pay-now button work well for remote clients. Tyro publishes 1.4% including GST for eligible Visa and Mastercard Payment Links; check eligibility and the full plan.' },
               { title: 'On-site connectivity', body: 'New estates have no NBN, no WiFi. Zeller\'s SIM plan means you can process on-site final payments without hunting for a hotspot.' },
               { title: 'Multiple workers', body: 'Supervisors, subcontractors, and site managers may all need to take payments. Zeller and Square support multiple terminals under one account.' },
             ].map((item, i) => (
@@ -173,7 +173,7 @@ export default function BestEftposBuildersPost() {
 
           <h2 className="text-xl font-bold text-brand-dark mt-6">#1 Zeller — best for most builders</h2>
           <p className="text-sm text-slate-600 leading-relaxed">
-            <Link to="/providers/zeller" className="text-brand-blue hover:underline">Zeller Terminal 1</Link> covers the full builder payment workflow. The 1.4% in-person rate is the lowest published flat rate available. The SIM plan ($15/month) handles sites without WiFi. Same-day settlement means a deposit taken on Monday morning is accessible for materials the same day. Free invoicing with embedded payment links means you can send a progress claim and have the client pay without either of you being on site.
+            <Link to="/providers/zeller" className="text-brand-blue hover:underline">Zeller Terminal 1</Link> covers the full builder payment workflow. The 1.4% in-person rate is a published rate before optional SIM or hardware costs. The SIM plan ($15/month) handles sites without WiFi. Same-day settlement means a deposit taken on Monday morning is accessible for materials the same day. Free invoicing with embedded payment links means you can send a progress claim and have the client pay without either of you being on site.
           </p>
           <p className="text-sm text-slate-600 leading-relaxed mt-2">
             For builders managing multiple workers, Zeller supports multiple terminals under one account — each device is purchased outright ($99) with no per-terminal rental fee. All payments settle centrally.
@@ -192,7 +192,7 @@ export default function BestEftposBuildersPost() {
 
           <h2 className="text-xl font-bold text-brand-dark mt-6">Tyro for payment links</h2>
           <p className="text-sm text-slate-600 leading-relaxed">
-            <Link to="/providers/tyro" className="text-brand-blue hover:underline">Tyro's Payment Links</Link> (1.4% incl. GST) is the cheapest published rate for remote/online payments. If a large portion of your builder billing is progress claims paid remotely by clients — rather than in-person terminal transactions — Tyro's Payment Links may be worth setting up alongside your primary terminal provider. The in-person terminal rate is not published and requires a quote.
+            <Link to="/providers/tyro" className="text-brand-blue hover:underline">Tyro's Payment Links</Link> (1.4% incl. GST) is a published rate for eligible Visa and Mastercard payments, not a claim that it is best for every mix. If a large portion of your builder billing is progress claims paid remotely by clients — rather than in-person terminal transactions — Tyro's Payment Links may be worth setting up alongside your primary terminal provider. Tyro also publishes a standard 1.3% in-person rate on selected plans, with rental and conditions.
           </p>
         </section>
 
@@ -219,7 +219,7 @@ export default function BestEftposBuildersPost() {
         <FaqSection faqs={faqs} />
 
         <p className="text-xs text-slate-400 mt-6">
-          Rates current as of April 2026. Tyro in-person terminal rates are quote-based. Always verify current pricing with providers before signing up.
+          Selected rates checked 19 December 2026. Zeller hardware is a displayed offer; Tyro rental and account conditions apply. Confirm current terms before signing up.
         </p>
 
       </article>

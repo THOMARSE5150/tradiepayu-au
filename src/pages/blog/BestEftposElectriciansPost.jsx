@@ -19,7 +19,7 @@ const crumbs = [
 
 const comparisonHeaders = ['', 'Zeller Terminal 1', 'Square Terminal', 'Stripe WisePad 3', 'Tyro']
 const comparisonRows = [
-  { highlight: true, cells: ['In-person rate', '1.4%', '1.6%', '1.7% + $0.10', 'Quote'] },
+  { highlight: true, cells: ['In-person rate', '1.4%', '1.6%', '1.65% + $0.10 (domestic)', '1.3% (plan conditions + rental)'] },
   { cells: ['Hardware cost', '$99', '$329', '$89', 'Quote'] },
   { cells: ['SIM connectivity', '✓ $15/mo', '✗', '✗', '✗'] },
   { cells: ['Offline mode', '✗', '✓', '✗', '✗'] },
@@ -47,11 +47,11 @@ const faqs = [
   },
   {
     q: 'Can I take deposits for electrical work before starting?',
-    a: "Yes. Zeller, Square, and Stripe all support payment links that can be sent via SMS or email before you start the job. For large residential or commercial electrical projects where materials need to be ordered, a 20-30% deposit via payment link is standard. Zeller payment links cost 1.7%, Tyro's are 1.4% incl. GST. The client taps a link and pays from their phone — no bank details required.",
+    a: "Yes. Zeller, Square, and Stripe all support payment links that can be sent via SMS or email before you start the job. For large residential or commercial electrical projects where materials need to be ordered, a 20-30% deposit via payment link is standard. Zeller Payment Links are 1.75% + $0.25; Tyro advertises 1.4% incl. GST for eligible Visa/Mastercard Payment Links. The client taps a link and pays from their phone — no bank details required.",
   },
   {
     q: 'Should electricians pass card fees to customers via surcharging?',
-    a: "It depends on job size. On a $200 emergency call-out, a 1.4% surcharge is $2.80 — most clients won't notice. On a $5,000 switchboard upgrade, 1.4% is $70 — worth recovering. Enable surcharging in Zeller's dashboard and disclose it on your quote. Under ACCC rules, the surcharge cannot exceed your actual cost of card acceptance. Zeller's 1.4% is the lowest defensible surcharge rate in Australia.",
+    a: "From 1 October 2026, businesses cannot add card surcharges for Visa, Mastercard, American Express, UnionPay or eftpos payments. Build card costs into your overall price instead.",
   },
 ]
 
@@ -194,15 +194,15 @@ export default function BestEftposElectriciansPost() {
                   <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Monthly card revenue</th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Zeller (1.4% + SIM)</th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Square (1.6%)</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Stripe (1.7%+$0.10)</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Stripe (1.65% + $0.10 each)</th>
                 </tr>
               </thead>
               <tbody>
                 {[
-                  ['$5,000', '$85', '$80', '$86+'],
-                  ['$10,000', '$155', '$160', '$172+'],
-                  ['$15,000', '$225', '$240', '$258+'],
-                  ['$25,000', '$365', '$400', '$430+'],
+                  ['$5,000', '$85', '$80', '$82.50 + fixed fees'],
+                  ['$10,000', '$155', '$160', '$165 + fixed fees'],
+                  ['$15,000', '$225', '$240', '$247.50 + fixed fees'],
+                  ['$25,000', '$365', '$400', '$412.50 + fixed fees'],
                 ].map(([vol, z, sq, st], i) => (
                   <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}>
                     <td className="px-4 py-3 font-medium text-brand-dark">{vol}</td>

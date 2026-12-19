@@ -53,7 +53,7 @@ const faqs = [
   },
   {
     q: 'Does Zeller have surcharging?',
-    a: 'Yes — you can configure a surcharge in the Zeller dashboard so customers pay the processing fee instead of you. This effectively brings your processing cost to $0. You must disclose the surcharge to customers before they pay — this is required under RBA surcharging rules.',
+    a: "From 1 October 2026, businesses cannot add card surcharges for Visa, Mastercard, American Express, UnionPay or eftpos payments. Build card costs into your overall price instead.",
   },
 ]
 

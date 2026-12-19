@@ -60,7 +60,7 @@ export default function StateIndexPage() {
     },
     {
       q: `What is the surcharging rule for tradies in ${state.abbr}?`,
-      a: `Tradies can pass card processing fees on to customers, but the surcharge must not exceed the actual cost of acceptance. Most tradies in ${state.name} absorb the 1.4% Zeller rate rather than adding surcharge friction to invoices.`,
+      a: "From 1 October 2026, businesses cannot add card surcharges for Visa, Mastercard, American Express, UnionPay or eftpos payments. Build card costs into your overall price instead.",
     },
     {
       q: `What EFTPOS works offline or in remote areas of ${state.name}?`,

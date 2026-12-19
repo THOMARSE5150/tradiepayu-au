@@ -19,25 +19,25 @@ const comparisonHeaders = ['Provider', 'In-person', 'Online/Invoice', 'Monthly f
 const comparisonRows = [
   {
     highlight: true,
-    cells: ['Zeller Terminal 1', '1.4%', '1.7% + $0.25', '$0 (or $15 SIM)', '$99'],
+    cells: ['Zeller Terminal 1', '1.4%', 'Invoices 1.7% + $0.25; links 1.75% + $0.25', '$0 (or $15 SIM)', '$99 incl. GST offer'],
   },
   { cells: ['Square Terminal', '1.6%', '2.2%', '$0', '$329'] },
-  { cells: ['Stripe Reader', '1.7% + $0.10', '1.7% + $0.30', '$0', '$149'] },
-  { cells: ['Tyro', 'Quote required', 'Quote', 'Rental fee', 'Rental'] },
-  { cells: ['Shift4', '0% (surcharge)', '0% (surcharge)', 'Rental', 'Rental'] },
+  { cells: ['Stripe Reader', '1.65% + $0.10 (domestic)', '1.65% + $0.30 (domestic card)', '$0 base', '$97.90 incl. GST (WisePad 3)'] },
+  { cells: ['Tyro', '1.3% standard (plan conditions)', '1.4% incl. GST eligible Visa/Mastercard Payment Links', 'Plan rental', 'Rental'] },
+  { cells: ['Shift4', 'Quote required', 'Quote required', 'Confirm monthly minimum', 'Confirm in quote'] },
 ]
 
 const volumeData = [
-  { volume: '$3,000/mo', zeller: '$42', square: '$48', stripe: '$51 + $3 fixed' },
-  { volume: '$6,000/mo', zeller: '$84', square: '$96', stripe: '$102 + $6 fixed' },
-  { volume: '$10,000/mo', zeller: '$140', square: '$160', stripe: '$170 + $10 fixed' },
-  { volume: '$20,000/mo', zeller: '$280', square: '$320', stripe: '$340 + $20 fixed' },
+  { volume: '$3,000/mo', zeller: '$42', square: '$48', stripe: '$49.50 + $0.75 fixed' },
+  { volume: '$6,000/mo', zeller: '$84', square: '$96', stripe: '$99.00 + $1.50 fixed' },
+  { volume: '$10,000/mo', zeller: '$140', square: '$160', stripe: '$165.00 + $2.50 fixed' },
+  { volume: '$20,000/mo', zeller: '$280', square: '$320', stripe: '$330.00 + $5.00 fixed' },
 ]
 
 const faqs = [
   {
     q: 'What percentage does EFTPOS charge in Australia?',
-    a: 'It varies by provider. Flat-rate providers charge between 1.4% and 1.7% plus a small fixed fee for in-person payments. Zeller is 1.4%, Square is 1.6%, Stripe is 1.7% + $0.10. Tyro requires a custom quote based on your business volume — their rates are typically negotiated for higher-turnover businesses.',
+    a: 'It varies by provider. Flat-rate providers charge between 1.4% and 1.7% plus a small fixed fee for in-person payments. Zeller is 1.4%, Square is 1.6%, Stripe is 1.65% + $0.10 for domestic in-person cards. Tyro publishes 1.3% on selected plans with terminal rental and conditions.',
   },
   {
     q: 'Is there a monthly fee for EFTPOS in Australia?',
@@ -49,15 +49,15 @@ const faqs = [
   },
   {
     q: 'Do I pay EFTPOS fees on every transaction?',
-    a: 'Yes — the percentage rate is charged on every card payment, whether tap, chip, or swipe. At a 1.4% rate, a $500 invoice costs you $7.00 in processing fees. A $200 callout costs $2.80. These fees are deducted before funds settle to your account — you never have to chase a separate invoice from the provider.',
+    a: 'Yes — the percentage rate is charged on every card payment, whether tap, chip, or swipe. At a 1.4% rate, a $500 terminal card payment costs you $7.00 in processing fees. A $200 callout costs $2.80. These fees are deducted before funds settle to your account — you never have to chase a separate invoice from the provider.',
   },
   {
     q: 'Can I pass EFTPOS fees to my customers?',
-    a: 'Yes — surcharging is legal in Australia under ACCC rules. However, the surcharge must not exceed your actual cost of acceptance. Passing a 1.4% surcharge on to the customer is legal; charging 3% is not. Shift4 operates on a zero-cost model where the processing fee is automatically passed to the cardholder. Most tradies absorb the fee rather than surcharge, as it can feel transactional for residential customers.',
+    a: "From 1 October 2026, businesses cannot add card surcharges for Visa, Mastercard, American Express, UnionPay or eftpos payments. Build card costs into your overall price instead.",
   },
   {
     q: 'How do I reduce my EFTPOS fees as a tradie?',
-    a: 'Choose the lowest flat-rate provider (Zeller at 1.4%). Avoid taking invoice or remote payments where possible — these rates are higher across all providers. If you send payment links for off-site jobs, factor the higher rate into your pricing. Do not surcharge unless your clientele is commercial — residential customers often react negatively to a surcharge on a small job.',
+    a: 'Choose the lowest flat-rate provider (Zeller at 1.4%). Compare the total cost of invoice or remote payments separately, including any fixed fees. If you send payment links for off-site jobs, factor the higher rate into your pricing. Do not add a surcharge for covered cards. Set the overall quote with payment costs in mind.',
   },
 ]
 
@@ -66,7 +66,7 @@ const jsonLd = [
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: 'EFTPOS Fees for Tradies in Australia (2026) — Full Breakdown',
-    description: 'Zeller 1.4%, Square 1.6%, Stripe 1.7%. What those percentages actually cost a tradie per month — and which provider wins at every volume.',
+    description: 'Zeller 1.4%, Square 1.6%, Stripe 1.65% + $0.10 on domestic in-person cards. Compare costs using the same volume and job size.',
     image: {
       '@type': 'ImageObject',
       url: blogOgUrl('eftpos-fees-tradies-australia-2026'),
@@ -112,7 +112,7 @@ export default function EftposFeesPost() {
     <>
       <Meta
         title="EFTPOS Fees for Tradies in Australia (2026) — Full Breakdown"
-        description="Zeller 1.4%, Square 1.6%, Stripe 1.7%. What those percentages actually cost a tradie per month — and which provider wins at every volume."
+        description="Zeller 1.4%, Square 1.6%, Stripe 1.65% + $0.10 on domestic in-person cards. Compare costs using the same volume and job size."
         canonical="/blog/eftpos-fees-tradies-australia-2026"
         ogType="article"
         ogImage={blogOgUrl('eftpos-fees-tradies-australia-2026')}
@@ -143,7 +143,7 @@ export default function EftposFeesPost() {
             EFTPOS Fees for Tradies in Australia (2026) — Full Breakdown
           </h1>
           <p className="hero-sub">
-            Zeller 1.4%, Square 1.6%, Stripe 1.7%. What those percentages actually cost a tradie per month — and which provider wins at every volume.
+            Zeller 1.4%, Square 1.6%, Stripe 1.65% + $0.10 on domestic in-person cards. Compare costs using the same volume and job size.
           </p>
         </div>
       </header>
@@ -162,7 +162,7 @@ export default function EftposFeesPost() {
             Every time a customer taps, inserts, or swipes their card on your terminal, the provider takes a percentage of the transaction amount. That's the in-person rate. There are no separate gateway fees, no monthly statement fees, and no minimum charges on Zeller, Square, or Stripe — the percentage is the entire cost.
           </p>
           <p className="text-slate-600 leading-relaxed mb-4">
-            At <Link to="/providers/zeller" className="text-brand-blue hover:underline font-medium">Zeller</Link>'s 1.4% rate, a $500 job costs you $7.00 in processing fees. At <Link to="/providers/square" className="text-brand-blue hover:underline font-medium">Square</Link>'s 1.6%, it's $8.00. At <Link to="/providers/stripe" className="text-brand-blue hover:underline font-medium">Stripe</Link>'s 1.7% plus $0.10, it's $8.60. Small differences per job — but they compound across a month of work.
+            At <Link to="/providers/zeller" className="text-brand-blue hover:underline font-medium">Zeller</Link>'s 1.4% rate, a $500 job costs you $7.00 in processing fees. At <Link to="/providers/square" className="text-brand-blue hover:underline font-medium">Square</Link>'s 1.6%, it's $8.00. At <Link to="/providers/stripe" className="text-brand-blue hover:underline font-medium">Stripe</Link>'s 1.65% plus $0.10, it's $8.35. Small differences per job — but they compound across a month of work.
           </p>
           <p className="text-slate-600 leading-relaxed">
             None of Zeller, Square, or Stripe charge a monthly fee on standard accounts. You pay only when you take a payment. This is the flat-rate model, and it's what most tradies should use unless their volume is high enough to justify a negotiated rate through a bank merchant account or <Link to="/providers/tyro" className="text-brand-blue hover:underline font-medium">Tyro</Link>.
@@ -206,7 +206,7 @@ export default function EftposFeesPost() {
                 <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide bg-white/40">Monthly volume</th>
                 <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide bg-white/40">Zeller (1.4%)</th>
                 <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide bg-white/40">Square (1.6%)</th>
-                <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide bg-white/40">Stripe (1.7% + $0.10)</th>
+                <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide bg-white/40">Stripe (1.65% + $0.10)</th>
               </tr>
             </thead>
             <tbody>
@@ -247,14 +247,14 @@ export default function EftposFeesPost() {
             {[
               {
                 heading: 'Chargeback fees',
-                body: 'All three providers charge a fee when a customer disputes a payment with their bank. Zeller and Square charge $15 per chargeback. Stripe charges $15 USD (~$23 AUD). Chargebacks are rare in trade work — jobs are in person and the customer is present — but it\'s worth knowing.',
+                body: 'A disputed payment can bring separate provider fees, depending on the plan and outcome. Check the provider’s current dispute fees and refund rules rather than assuming all providers charge the same.',
               },
               {
                 heading: 'MOTO rates',
                 body: 'Mail order / telephone order payments — taking a card number over the phone or entering it manually — attract a higher rate. These are classified as card-not-present transactions and carry higher fraud risk. Avoid them where possible; use a payment link instead.',
               },
               {
-                heading: 'International card surcharges',
+                heading: 'Merchant fees on international cards',
                 body: 'Visa and Mastercard charge higher interchange on cards issued outside Australia. Some providers pass this through as a small additional fee. For domestic trade work this is rarely an issue, but it can appear if you work with tourists or foreign-owned properties.',
               },
             ].map((item, i) => (
@@ -290,10 +290,10 @@ export default function EftposFeesPost() {
             Square is the right choice when you work in environments with no mobile signal and no WiFi — its offline mode is genuinely the only solution for deep underground or concrete-shielded sites. Use it as a backup device, not a primary.
           </p>
           <p className="text-slate-600 leading-relaxed">
-            Stripe makes sense if you already use Stripe for online payments or invoicing and want one provider across all channels. The 1.7% + $0.10 in-person rate is the highest of the three, but Stripe's developer tools and invoice features are market-leading.
+            Stripe makes sense if you already use Stripe for online payments or invoicing and want one provider across all channels. The 1.65% + $0.10 domestic in-person rate is the highest in these examples, but Stripe's developer tools and invoice features are market-leading.
           </p>
           <p className="text-slate-600 leading-relaxed mt-4">
-            <Link to="/providers/shift4" className="text-brand-blue hover:underline font-medium">Shift4</Link> is the exception to the rate comparison: it passes the processing fee to the customer entirely (surcharging model), so your merchant cost is 0%. Worth considering for commercial operators who bill large jobs regularly. See the <Link to="/compare" className="text-brand-blue hover:underline font-medium">full provider comparison →</Link>
+            <Link to="/providers/shift4" className="text-brand-blue hover:underline font-medium">Shift4</Link> requires a merchant quote. Verify processing, any monthly minimum and the other fees; do not assume the merchant pays $0. See the <Link to="/compare" className="text-brand-blue hover:underline font-medium">full provider comparison →</Link>
           </p>
           <div className="mt-6">
             <Link

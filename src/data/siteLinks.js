@@ -1,7 +1,7 @@
 export const PROVIDERS = [
   { slug: 'zeller',  label: 'Zeller',  note: '1.4% · SIM card' },
   { slug: 'square',  label: 'Square',  note: '1.6% · offline mode' },
-  { slug: 'stripe',  label: 'Stripe',  note: '1.7% + $0.10 · invoicing' },
+  { slug: 'stripe',  label: 'Stripe',  note: '1.65% + $0.10 domestic Terminal' },
   { slug: 'tyro',    label: 'Tyro',    note: '1.4% payment links' },
   { slug: 'shift4',  label: 'Shift4',  note: 'Quote-based · no lock-in' },
 ]

@@ -25,7 +25,7 @@ const comparisonRows = [
   { cells: ['Square Terminal', 'Same day', '1.6%', '$0', 'None', 'Dead-zone work'] },
   { cells: ['Stripe Reader', '1–2 days', '1.7% + $0.10', '$0', 'None', 'Website integration'] },
   { cells: ['Tyro', '3–5 days', 'Quote', 'Monthly rental', 'Varies', 'Trade software integration'] },
-  { cells: ['Shift4', 'Days', '0% (surcharge)', 'Rental', 'Contract', 'Zero-cost model'] },
+  { cells: ['Shift4', 'Confirm in quote', 'Quote required', 'Confirm rental and minimum', 'Confirm term', 'Tailored pricing'] },
 ]
 
 const setupSteps = [

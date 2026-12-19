@@ -47,7 +47,7 @@ const faqs = [
   },
   {
     q: 'Should plumbers use surcharging?',
-    a: "It depends on your job mix. On small service calls ($150–$400), a 1.4% surcharge adds $2–$6 — most customers won't notice, but some will. On larger jobs like hot water systems or bathroom renovations ($2,000–$10,000), surcharging is more worthwhile: 1.4% of $5,000 is $70. Enable surcharging in Zeller's dashboard and disclose it on your quote. Under ACCC rules, the surcharge cannot exceed your actual cost of card acceptance.",
+    a: "From 1 October 2026, businesses cannot add card surcharges for Visa, Mastercard, American Express, UnionPay or eftpos payments. Build card costs into your overall price instead.",
   },
   {
     q: 'Can I use EFTPOS in an apartment block or high-rise?',

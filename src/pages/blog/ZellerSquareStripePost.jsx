@@ -28,7 +28,7 @@ const comparisonRows = [
   { cells: ['Tap to Pay (phone)', '✓ Free', '✓ Free', '✓ + $0.15/auth'] },
   { cells: ['Invoicing', '✓ Free, built-in', '✓ Square Invoices', '✓ Stripe Invoicing'] },
   { cells: ['Payment links rate', '1.7% + $0.25', '2.2%', '1.7% + $0.30'] },
-  { cells: ['Surcharging', '✓ Configurable', '✓ Configurable', '✓ Configurable'] },
+  { cells: ['Covered card surcharges', 'Not permitted', 'Not permitted', 'Not permitted'] },
   { cells: ['API / developer tools', '⚪ Basic', '⚪ Basic', '✓ Best-in-class'] },
   { cells: ['Contract / lock-in', 'None', 'None', 'None'] },
   { cells: ['Overall rating', '4.8 / 5', '4.5 / 5', '4.2 / 5'] },

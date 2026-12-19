@@ -47,7 +47,7 @@ const faqs = [
   },
   {
     q: 'Should HVAC technicians use surcharging?',
-    a: "For residential service calls and small jobs, absorbing the 1.4% Zeller rate is common — the client is already paying a call-out fee. For larger commercial installations and service agreements where the client is a business, disclosing a 1.4% surcharge on the quote is standard and accepted. At Zeller's rate, the surcharge is the lowest legally defensible amount in Australia.",
+    a: "From 1 October 2026, businesses cannot add card surcharges for Visa, Mastercard, American Express, UnionPay or eftpos payments. Build card costs into your overall price instead.",
   },
   {
     q: 'Can HVAC technicians take payment from building managers remotely?',

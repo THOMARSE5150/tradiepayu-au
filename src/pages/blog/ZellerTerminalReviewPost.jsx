@@ -24,7 +24,7 @@ const comparisonRows = [
     highlight: true,
     cells: ['In-person rate', '1.4%'],
   },
-  { cells: ['Online / payment links', '1.7% + $0.25'] },
+  { cells: ['Payment Links', '1.75% + $0.25'] },
   { cells: ['MOTO (phone payments)', '1.75% + $0.25'] },
   { cells: ['Monthly account fee', '$0'] },
   { cells: ['Contract', 'None'] },
@@ -57,7 +57,7 @@ const faqs = [
   },
   {
     q: 'Can I use Zeller Terminal 1 for invoicing?',
-    a: 'Yes — Zeller supports payment links (sent via SMS or email) at 1.7% + $0.25, and a Virtual Terminal for phone (MOTO) payments at 1.75% + $0.25. For high-volume invoice billing, Stripe invoicing is cheaper (0.8% for bank transfer).',
+    a: 'Yes — Zeller lists Payment Links at 1.75% + $0.25 and card payments on Zeller Invoices at 1.7% + $0.25. Check MOTO separately; it is not a Payment Link. Compare total invoice fees rather than assuming Stripe is cheaper.',
   },
   {
     q: 'How does Zeller Terminal 1 compare to Square Terminal?',

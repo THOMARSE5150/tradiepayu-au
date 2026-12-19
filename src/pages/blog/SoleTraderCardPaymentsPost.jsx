@@ -73,7 +73,7 @@ const faqs = [
   },
   {
     q: 'Do I need to charge GST on EFTPOS fees?',
-    a: 'The processing fee you pay to the provider is a business expense — you can claim the GST component on your BAS. If you choose to surcharge your customers for the cost of card acceptance, the surcharge is subject to GST and must be included in your invoicing. Most tradies do not surcharge; they absorb the processing fee as a cost of doing business and factor it into their labour rate.',
+    a: "From 1 October 2026, businesses cannot add card surcharges for Visa, Mastercard, American Express, UnionPay or eftpos payments. Build card costs into your overall price instead. For GST and BAS treatment, check the provider’s tax invoice and seek accounting advice for your own business.",
   },
   {
     q: 'How do I get paid when the customer isn\'t on site?',

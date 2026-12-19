@@ -47,7 +47,7 @@ const faqs = [
   },
   {
     q: 'Should gas fitters use surcharging?',
-    a: "For residential hot water and small domestic jobs, most gas fitters absorb the 1.4% Zeller rate — the customer is already paying a call-out fee and a surcharge can feel jarring. For commercial gas work where the client is a business (developers, facilities managers, commercial tenants), disclosing a 1.4% surcharge on the quote is standard and generally accepted. At Zeller's rate, any surcharge you pass on is the lowest legally defensible amount in Australia.",
+    a: "From 1 October 2026, businesses cannot add card surcharges for Visa, Mastercard, American Express, UnionPay or eftpos payments. Build card costs into your overall price instead.",
   },
 ]
 

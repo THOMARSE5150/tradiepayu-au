@@ -64,7 +64,7 @@ const terms = [
   {
     term: 'Surcharging',
     short: 'Passing card fees on to the customer',
-    definition: 'Surcharging means adding a small fee to the customer\'s total to cover your card processing costs. Under Australian law (ASIC/ACCC), surcharges must not exceed your actual cost of acceptance — you cannot profit from them. At Zeller\'s 1.4% rate, a $500 job would attract a $7 surcharge. Most tradies either absorb the fee (simplest) or add a disclosed surcharge for larger jobs. Shift4 offers a "zero-cost" model where the terminal is configured to always surcharge customers, so the merchant pays nothing in processing fees.',
+    definition: "From 1 October 2026, businesses cannot add card surcharges for Visa, Mastercard, American Express, UnionPay or eftpos payments. Build card costs into your overall price instead.",
     related: [{ label: 'Surcharging guide', href: '/blog/surcharging-eftpos-tradies-australia-2026' }],
   },
   {

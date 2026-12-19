@@ -100,7 +100,7 @@ export const posts = [
   {
     slug: 'stripe-terminal-review-2026',
     title: 'Stripe Terminal Review (2026) — Is Stripe Worth It for Australian Tradies?',
-    description: 'Stripe Terminal: 1.7% + $0.10 in-person, 24/7 support, best API. How it compares to Zeller and Square for Australian tradies.',
+    description: 'Stripe Terminal: 1.65% + $0.10 for eligible domestic in-person payments. How it compares to Zeller and Square for Australian tradies.',
     date: '2 Apr 2026',
     readTime: '7 min read',
     category: 'providers',
@@ -119,8 +119,8 @@ export const posts = [
   },
   {
     slug: 'shift4-eftpos-review-2026',
-    title: 'Shift4 EFTPOS Review (2026) — Is Shift4 Worth It for Australian Tradies?',
-    description: 'Shift4 offers surcharging that passes fees to customers. No monthly fee. Is it right for your trade business? Full independent review.',
+    title: 'Shift4 EFTPOS Review (2026): Check the Full Merchant Quote',
+    description: 'Compare Shift4 using the full merchant quote, including processing, minimums, and applicable charges. Do not assume zero processing cost or card surcharging.',
     date: '2 Apr 2026',
     readTime: '6 min read',
     category: 'providers',
@@ -139,8 +139,8 @@ export const posts = [
   },
   {
     slug: 'surcharging-eftpos-tradies-australia-2026',
-    title: 'Surcharging for Tradies: How to Pass EFTPOS Fees to Customers (2026)',
-    description: 'What surcharging is, how to set it up on Zeller and Square, what the RBA rules say, and when it makes sense for Australian tradies.',
+    title: 'Card Surcharges for Tradies: What Changed in October 2026',
+    description: 'Australian card surcharge rules changed on 1 October 2026. Which cards are covered, how to quote one clear price, and how to compare merchant costs.',
     date: '2 Apr 2026',
     readTime: '5 min read',
     category: 'guides',

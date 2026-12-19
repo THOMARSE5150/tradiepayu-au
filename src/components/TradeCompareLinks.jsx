@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 
 const COMPARES = [
   { slug: 'zeller-vs-square', label: 'Zeller vs Square', sub: '1.4% vs 1.6% · SIM vs offline' },
-  { slug: 'zeller-vs-stripe', label: 'Zeller vs Stripe', sub: '1.4% vs 1.7%+$0.10 · SIM vs API' },
+  { slug: 'zeller-vs-stripe', label: 'Zeller vs Stripe', sub: '1.4% vs 1.65%+$0.10 · SIM vs API' },
   { slug: 'square-vs-stripe', label: 'Square vs Stripe', sub: 'Offline mode vs developer tools' },
   { slug: 'zeller-vs-tyro',   label: 'Zeller vs Tyro',  sub: 'Published rate vs quoted rate' },
 ]
